@@ -242,6 +242,13 @@ jobs:
         working-directory: app
         run: npm ci --include=dev
 
+      # The package checks build every package of `plugins/`; this one bundles
+      # dependencies of its own, so a clean checkout has to install them.
+      - name: Install the agent-import plugin
+        if: env.SUITES != 'guards'
+        working-directory: plugins/agent-import
+        run: npm install --no-audit --no-fund --ignore-scripts
+
       - name: Typecheck the web app
         # Checked once, by the first part.
         if: env.SUITES != 'guards' && matrix.shard == 1
