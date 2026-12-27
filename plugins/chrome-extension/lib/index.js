@@ -20,7 +20,6 @@ function useTimon(api) {
 var timon;
 var init_timon = __esm({
   "src/timon.ts"() {
-    "use strict";
   }
 });
 
@@ -204,7 +203,6 @@ function refuse(res, err) {
 var z, RESULT_MAX_BYTES, AGENT_NAME, text, tabId, ARGS, CallBody, PresenceBody, ResultBody, invalid, asText;
 var init_autonomous_routes = __esm({
   "src/autonomous-routes.ts"() {
-    "use strict";
     init_timon();
     ({ z } = timon.kit);
     RESULT_MAX_BYTES = 8 * 1024 * 1024;
@@ -427,7 +425,6 @@ function registerGroupRoutes(app) {
 var z2, MESSAGE_MAX, Name, GroupBody;
 var init_group_routes = __esm({
   "src/group-routes.ts"() {
-    "use strict";
     init_timon();
     ({ z: z2 } = timon.kit);
     MESSAGE_MAX = 2e4;
@@ -660,7 +657,6 @@ function registerPairingRoutes(app, everywhere = {}) {
 var z3, name, profileKey, AutopairBody, RequestBody, ClaimBody, AbsentBody, DecideBody, SITE, SharedBody, invalid2, AddProfileBody, AutonomyBody;
 var init_pairing_routes = __esm({
   "src/pairing-routes.ts"() {
-    "use strict";
     init_timon();
     ({ z: z3 } = timon.kit);
     name = z3.string().trim().min(1).max(timon.chrome.EXTENSION_NAME_MAX).regex(/^[^\p{Cc}]+$/u);
@@ -1185,7 +1181,6 @@ data: ${JSON.stringify(command)}
 var z4, MESSAGE_MAX2, CONVERSATIONS_MAX, extensionName, PairBody, AuthorizeBody, AgentName, MessageBody, ConversationsQuery, HISTORY_MAX, SpeechBody, StreamQuery, TaskStatusQuery, TabsPresenceBody, TabsResultBody, TabActBody, AnswerValue, CardId, AnswerBody, TAB_RESULT_MAX_BYTES, ClipUrl, ClipBody, ClipsQuery, ClipId, invalid3;
 var init_routes = __esm({
   "src/routes.ts"() {
-    "use strict";
     init_timon();
     ({ z: z4 } = timon.kit);
     MESSAGE_MAX2 = 2e4;
@@ -1395,7 +1390,6 @@ function registerSkillsRoutes(app) {
 var z5, ATTEMPTS;
 var init_skills_routes = __esm({
   "src/skills-routes.ts"() {
-    "use strict";
     init_timon();
     ({ z: z5 } = timon.kit);
     ATTEMPTS = 20;
@@ -1551,7 +1545,6 @@ function registerWatchRoutes(app) {
 var z6, intervals, publicUrl, CreateBody, PatchBody, ReadingBody, AckBody, WatchId;
 var init_watch_routes = __esm({
   "src/watch-routes.ts"() {
-    "use strict";
     init_timon();
     ({ z: z6 } = timon.kit);
     intervals = timon.chrome.WATCH_INTERVALS;
@@ -1622,7 +1615,6 @@ function start(ctx) {
 var WATCH_TICK_MS;
 var init_start = __esm({
   "src/start.ts"() {
-    "use strict";
     init_autonomous_routes();
     init_group_routes();
     init_pairing_routes();

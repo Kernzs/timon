@@ -117,18 +117,58 @@ export async function packageStyles(dir, id) {
   return root.toString().split('\n').map((line) => line.trim()).filter(Boolean).join('\n');
 }
 
+/**
+ * The source of an entry: `src/<name>.ts` or `.tsx` is compiled, `src/<name>.js`
+ * is copied as it stands — a half written as plain JavaScript has no build to
+ * verify, only a source to keep equal to what ships (`plugins/theme-timon`).
+ */
+function sourceOf(dir, name) {
+  for (const ext of ['ts', 'tsx', 'js']) {
+    const file = `src/${name}.${ext}`;
+    if (existsSync(join(dir, file))) return { file, ext };
+  }
+  return null;
+}
+
+/**
+ * The entries a package publishes besides its two halves, from `exports`
+ * (`./hooks`: what a third party imports without importing the plugin).
+ */
+function extraEntries(pkg) {
+  return Object.entries(pkg.exports ?? {})
+    .filter(([key, value]) => key !== '.' && key !== './client' && typeof value === 'string' && value.startsWith('./lib/'))
+    .map(([, value]) => basename(value, '.js'));
+}
+
 /** Output path, relative to the package → content. */
 export async function buildPackage(dir) {
   const { build } = fromApp('esbuild');
-  const { timon } = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
+  const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
+  const { timon } = pkg;
   const outputs = {};
   // Same bytes from any folder: esbuild names each source by its path from here, links not followed.
-  const common = { absWorkingDir: dir, bundle: true, write: false, format: 'esm', target: 'es2022', charset: 'utf8', logLevel: 'silent', legalComments: 'none', preserveSymlinks: true };
-  if (existsSync(join(dir, 'src', 'index.ts'))) {
-    const { outputFiles } = await build({ ...common, entryPoints: ['src/index.ts'], platform: 'node' });
-    outputs['lib/index.js'] = outputFiles[0].text;
-  }
-  if (existsSync(join(dir, 'src', 'client.tsx'))) {
+  // `tsconfigRaw`: the package's tsconfig type-checks (its `paths` point at type
+  // sources of the repository); the build resolves what package.json declares,
+  // from the package's own dependencies — the ESM copy, not a CJS one next door.
+  const common = { absWorkingDir: dir, bundle: true, write: false, format: 'esm', target: 'es2022', charset: 'utf8', logLevel: 'silent', legalComments: 'none', preserveSymlinks: true, tsconfigRaw: '{}' };
+  const entry = async (name, options) => {
+    const source = sourceOf(dir, name);
+    if (!source) return;
+    if (source.ext === 'js') { outputs[`lib/${name}.js`] = readFileSync(join(dir, source.file), 'utf8'); return; }
+    const { outputFiles } = await build({ ...common, ...options, entryPoints: [source.file] });
+    outputs[`lib/${name}.js`] = outputFiles[0].text;
+  };
+  // The daemon half. `.md` travels as the text an installed package ships, and
+  // `module` is the node builtin: a dependency that asks for the npm package of
+  // that name would get a polyfill of its own.
+  await entry('index', { platform: 'node', loader: { '.md': 'text' }, alias: { module: 'node:module' } });
+  // An entry the browser imports (`./hooks`): the client's compilation without
+  // its styles or its chunks, `react` among what the platform serves.
+  for (const name of extraEntries(pkg)) await entry(name, { ...BROWSER });
+  const client = sourceOf(dir, 'client');
+  if (client?.ext === 'js') {
+    outputs['lib/client.js'] = readFileSync(join(dir, client.file), 'utf8');
+  } else if (client) {
     const styles = {
       name: 'timon-styles',
       setup(b) {
@@ -137,7 +177,7 @@ export async function buildPackage(dir) {
       },
     };
     const { outputFiles } = await build({
-      ...common, entryPoints: ['src/client.tsx'], outdir: 'lib', splitting: true, chunkNames: 'client-[name]-[hash]',
+      ...common, entryPoints: [client.file], outdir: 'lib', splitting: true, chunkNames: 'client-[name]-[hash]',
       // An address and not a relative path: `client.js` is itself served under `/<id>?rev=…`.
       publicPath: `/api/ui/plugin-bundles/${timon.id}`,
       ...BROWSER, plugins: [REACT_FOR_LIBRARIES, styles],
