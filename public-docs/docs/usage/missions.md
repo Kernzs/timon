@@ -205,6 +205,8 @@ On the Agents graph, the ring still pulses for an agent at work; a small dot on 
 
 The same fields (`liveness`, `interrupted_reason`, `pending_messages`, `open_deliveries`) come back from `GET /api/missions` and `GET /api/missions/:id`, and `timon status` reads them from the mission.
 
+The API also splits `pending_messages` in two: `pending_deliverable` counts the messages that call for a turn of the agent (a request, the answer to a request, the result of a task or a mission), and `pending_informational` the ones that only wait to be read and never wake it.
+
 When the mission waits on a permission or a question, `GET /api/missions/:id` and `timon status` also carry `pending_permission`: the tool, when the request was raised, when it is refused automatically (`null` for a conversation, which waits for you), and how many requests wait. The command stays in the chat, on the request itself.
 
 `GET /api/missions/:id`, `timon status` and the `mission_status` tool also say how full the conversation's context window is, so an agent can hand its work over before it runs out of room:
