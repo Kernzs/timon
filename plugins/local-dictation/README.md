@@ -9,6 +9,12 @@ only: outside the desktop app there is no bridge, so nothing is registered
 there. The models it downloads live under the Timon data folder and stay when
 the package goes.
 
+The app treats this engine as the product's own (first in Automatic, no consent
+asked, "on this computer") because the daemon vouches for the package, never
+because of its id (`isProductEngine` in `app/src/lib/dictation/destination.ts`).
+It runs from this computer's copy whatever machine the window drives
+(`app/src/lib/plugin-host/remote-plugins.ts`).
+
 - `src/client.tsx`: the registration, the consent card's toast, the styles.
 - `src/engine.ts`, `src/desktop-speech.ts`: the engine over the desktop bridge
   (`window.timonDesktop.speech`), which is the one thing a third party has not.

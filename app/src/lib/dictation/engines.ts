@@ -7,6 +7,7 @@ import { subscribeClientPermissions } from '@/lib/plugin-host/plugin-permissions
 import { subscribeSlots } from '@/lib/plugin-host/slots';
 
 import type { DictationEngine } from './contract';
+import { isProductEngine } from './destination';
 
 /**
  * The window's single view of the dictation engines (TODO #484): who is
@@ -31,7 +32,7 @@ export type RegisteredEngine = { pluginId: string; engine: DictationEngine; Pane
  */
 export function dictationEngines(): RegisteredEngine[] {
   const engines = registeredEngines('dictation');
-  const product = (pluginId: string) => (pluginId.startsWith('@timon/') ? 0 : 1);
+  const product = (pluginId: string) => (isProductEngine(pluginId) ? 0 : 1);
   return engines.sort((a, b) => product(a.pluginId) - product(b.pluginId));
 }
 
