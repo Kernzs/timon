@@ -80,6 +80,7 @@ import { presentInboxDigest, isUrgentReturn, needsDecision, returnPayloadOf, tru
 import type { PipelineDefinition } from './pipeline-definition.js';
 import { planTodoClosure } from './todo-closure.js';
 import { originOfDigest, type UserEventOrigin } from './user-origin.js';
+import { callsForTurn, isWorkReturn } from './wake-turn.js';
 import { askedBy, completeRequestReplies, latestRequestMission, reconcileRequestReplies, requestDeliveryBatch } from './agent-request-replies.js';
 import { awaitChainBarriers, hasOpenChainBarrier, openChainBarriers } from './chain-barrier.js';
 import { workKeyOf, workReader, type WorkReader } from './series-motion.js';
@@ -413,13 +414,6 @@ function scheduleWake(agent: string): void {
  *  on the other hand, IS meant for the agent → delivered normally. */
 const HUMAN_ESCALATION_SENDER = 'orchestrator';
 
-/** Does this message justify a turn for its recipient? A `request` (an answer
- *  is owed), a work return or wake recap, and a `response` correlated to a
- *  request (`in_reply_to`: a mission waits for it). A free `msg`, a
- *  `notification` and an uncorrelated `response` are informational: they stay
- *  in the inbox for the agent to read, and never spawn or resume a mission.
- *  Letting them wake their recipient is what made two agents ping each other
- *  into a loop (tester incident of 07/10/2026). */
 /**
  * Whether resuming `session` carries on a conversation a person had with the
  * agent: the chat binds to the agent's latest mission, so the wake that
@@ -432,11 +426,7 @@ export function resumesUserConversation(session: string | null): boolean {
   return !!resumed && dbApi.getMissionOrigin(resumed.id) === 'user';
 }
 
-export function callsForTurn(msg: AgentMessageRow): boolean {
-  if (msg.kind === 'request') return true;
-  if (msg.kind === 'response' && msg.in_reply_to) return true;
-  return isWorkReturn(msg);
-}
+export { callsForTurn };
 
 /** Messages actually deliverable to an agent: pending, not meant for a human,
  *  calling for a turn, not stale. This is the single source for every delivery
@@ -600,19 +590,6 @@ function pilotServes(msg: AgentMessageRow, agent: string, pilot: MissionRow): bo
   if (pluginStateOf(pilot.owner_user_id) === 'inactive') return false;
   if (sameAgent(pilot.agent_name, agent)) return true;
   return isWorkReturn(msg) && dbApi.missionWorksFor(pilot, msg.owner_user_id);
-}
-
-/** A task or mission return (`task_closed`, `mission_complete`), or a recap
- *  the wake-loop wrote about a task (`task_blocked`, end of group). */
-function isWorkReturn(msg: AgentMessageRow): boolean {
-  if (returnPayloadOf(msg)) return true;
-  if (msg.from_agent !== WAKE_SENDER) return false;
-  try {
-    const p: unknown = JSON.parse(msg.payload);
-    return typeof p === 'object' && p !== null && (p as { kind?: unknown }).kind === 'wake_recap';
-  } catch {
-    return false;
-  }
 }
 
 /** Do two agent names designate the same actor? Case-insensitive. */

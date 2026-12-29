@@ -39,7 +39,7 @@ In the cockpit, the chat card shows its agents as one row of avatars, the one yo
 
 ## Your conversations and automated missions
 
-The **Missions** table shows the total cost reported in USD. For a Claude mission, Timon carries that total across process restarts. When a turn stops before the provider reports its total, Timon keeps an estimate based on the token usage it has received for models with known prices.
+The **Missions** table shows the total cost reported in USD. For a Claude mission, Timon carries that total across process restarts. When a turn stops before the provider reports its total, Timon keeps an estimate based on the token usage it has received for models with known prices. For regional and global Amazon Bedrock inference profiles, Timon uses the underlying Claude model for this estimate.
 
 Many missions are not conversations you started: Kanban tasks, routines and triggers, an agent delegating to another or waking up on a message, Timon's own maintenance. A small icon before each title in the Missions table tells who started it (hover it for the label), and the **Origin** filter keeps only one kind:
 
@@ -204,6 +204,8 @@ A delegated mission can also go quiet without telling anyone how the job ended, 
 On the Agents graph, the ring still pulses for an agent at work; a small dot on the node marks the other cases: green for a finished turn, grey for an open mission, red for an interrupted one. Hover the dot for the detail.
 
 The same fields (`liveness`, `interrupted_reason`, `pending_messages`, `open_deliveries`) come back from `GET /api/missions` and `GET /api/missions/:id`, and `timon status` reads them from the mission.
+
+The API also splits `pending_messages` in two: `pending_deliverable` counts the messages that call for a turn of the agent (a request, the answer to a request, the result of a task or a mission), and `pending_informational` the ones that only wait to be read and never wake it.
 
 When the mission waits on a permission or a question, `GET /api/missions/:id` and `timon status` also carry `pending_permission`: the tool, when the request was raised, when it is refused automatically (`null` for a conversation, which waits for you), and how many requests wait. The command stays in the chat, on the request itself.
 

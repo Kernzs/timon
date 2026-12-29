@@ -1,5 +1,6 @@
 import { migrateTodoOutcomeColumns } from './todo-outcome-migration.js';
 import { backfillWakeParentsOnce } from './wake-parent-backfill.js';
+import { callsForTurn } from './wake-turn.js';
 import { migrateSeriesLanding } from './series-landing-schema.js';
 import { builtinDefinitionFor, definitionFor, isBuiltinPipelineId, isSelfMergePipeline, setUserPipelineResolver } from './pipeline-modes.js';
 import type { PipelineDefinition, PipelineStep } from './pipeline-definition.js';
@@ -249,6 +250,16 @@ db.function('timon_agent_in_bound', { deterministic: false }, (agent: unknown, j
   const project = missionProjectResolver(null, null, agent, bound.registry);
   return !project || !bound.registered.has(project) || bound.visible.has(project) ? 1 : 0;
 });
+
+// 1 when an inbox message calls for a turn of its recipient: the wake-loop's
+// own rule, so a count made here cannot disagree with what it delivers.
+db.function('timon_calls_for_turn', { deterministic: true }, (kind: unknown, inReplyTo: unknown, fromAgent: unknown, payload: unknown) =>
+  callsForTurn({
+    kind: String(kind),
+    in_reply_to: typeof inReplyTo === 'string' ? inReplyTo : null,
+    from_agent: String(fromAgent),
+    payload: String(payload),
+  }) ? 1 : 0);
 
 let missionRegistryStmt: Database.Statement | null = null;
 function missionRegistry(): MissionRegistryRow[] {
@@ -4266,6 +4277,14 @@ export type AgentMessageRow = {
   deferred_at: number | null;
 };
 
+/** What a mission's agent has yet to read or answer (`missionPendingWork`). */
+export type MissionPendingWork = {
+  pending_messages: number;
+  pending_deliverable: number;
+  pending_informational: number;
+  open_deliveries: number;
+};
+
 export type RoutineRow = {
   id: string;
   name: string;
@@ -5603,9 +5622,12 @@ const countEventsStmt = db.prepare(`SELECT COUNT(*) as n FROM events WHERE missi
 // Inbox items still owed to a mission: addressed to it, or — while it is the
 // agent's live mission — to its agent with no mission named. Human escalations
 // (`from_agent = 'orchestrator'`) wait for a person and never wake an agent, so
-// they are not "owed" to the mission.
+// they are not "owed" to the mission. `deliverable` counts the ones that call
+// for a turn: the others wait to be read and never wake the agent.
 const countPendingMessagesStmt = db.prepare(
-  `SELECT COUNT(*) AS n FROM agent_messages
+  `SELECT COUNT(*) AS n,
+          COUNT(*) FILTER (WHERE timon_calls_for_turn(kind, in_reply_to, from_agent, payload) = 1) AS deliverable
+     FROM agent_messages
     WHERE status = 'pending' AND from_agent != 'orchestrator'
       AND (to_mission = ? OR (? = 1 AND to_mission IS NULL AND to_agent = ?))`,
 );
@@ -9907,10 +9929,18 @@ export const dbApi = {
    *  statements above) — what its agent has yet to read or answer. The agent's
    *  unaddressed inbox counts only for a mission still `running`: it goes to the
    *  agent's next mission, so crediting it to every finished one would stamp the
-   *  same count on the whole history. */
-  missionPendingWork(missionId: string, agent: string, status: string): { pending_messages: number; open_deliveries: number } {
+   *  same count on the whole history.
+   *
+   *  `pending_messages` is the sum of `pending_deliverable` (they call for a
+   *  turn, `wake-turn.ts`) and `pending_informational` (free messages,
+   *  notifications, uncorrelated responses): without the split, unread notes
+   *  hide a request nobody delivered. */
+  missionPendingWork(missionId: string, agent: string, status: string): MissionPendingWork {
+    const pending = countPendingMessagesStmt.get(missionId, status === 'running' ? 1 : 0, agent) as { n: number; deliverable: number };
     return {
-      pending_messages: (countPendingMessagesStmt.get(missionId, status === 'running' ? 1 : 0, agent) as { n: number }).n,
+      pending_messages: pending.n,
+      pending_deliverable: pending.deliverable,
+      pending_informational: pending.n - pending.deliverable,
       open_deliveries: (countOpenDeliveriesStmt.get(missionId) as { n: number }).n,
     };
   },
