@@ -5,6 +5,8 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
 
 const CONSENT_TOAST = 'local-dictation-consent';
 
@@ -31,7 +33,8 @@ test('mounting registers the engine and leaves the toaster alone; leaving closes
     },
   };
 
-  const { toast } = await import('sonner');
+  // The platform loads sonner through `require` under the test runner: take the same instance.
+  const { toast } = createRequire(join(process.cwd(), 'package.json'))('sonner') as typeof import('sonner');
   const dismissed: unknown[] = [];
   const dismiss = toast.dismiss;
   toast.dismiss = (id) => { dismissed.push(id); return id ?? ''; };
