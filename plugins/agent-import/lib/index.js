@@ -10966,3 +10966,8 @@ export {
   suggestCwd,
   yamlAgentsSource
 };
+/*! Bundled license information:
+
+js-yaml/dist/js-yaml.mjs:
+  (*! js-yaml 5.4.1 https://github.com/nodeca/js-yaml @license MIT *)
+*/

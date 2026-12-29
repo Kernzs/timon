@@ -168,8 +168,9 @@ export async function buildPackage(dir) {
   };
   // The daemon half. `.md` travels as the text an installed package ships, and
   // `module` is the node builtin: a dependency that asks for the npm package of
-  // that name would get a polyfill of its own.
-  await entry('index', { platform: 'node', loader: { '.md': 'text' }, alias: { module: 'node:module' } });
+  // that name would get a polyfill of its own. A library it bundles keeps its
+  // licence notice, which its licence asks of every copy.
+  await entry('index', { platform: 'node', legalComments: 'eof', loader: { '.md': 'text' }, alias: { module: 'node:module' } });
   // An entry the browser imports (`./hooks`): the client's compilation without
   // its styles or its chunks, `react` among what the platform serves.
   for (const name of extraEntries(pkg)) await entry(name, { ...BROWSER });
