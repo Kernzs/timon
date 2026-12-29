@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * "Timon in your other tools", at the top of the Discover page: the ONE address an
  * outside AI app (Claude, ChatGPT, Cursor, another agent) is given to drive
@@ -19,19 +21,26 @@
  * line about it, the approved apps as chips. Everything else (the steps, the
  * guide, turning off) waits in the "…" menu at the top right.
  */
-import { createElement, useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { ArrowUpRight, Check, Copy, Globe, Loader2, MoreHorizontal, X } from 'lucide-react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
 import {
-  Button, confirmAction, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem,
-  DropdownMenuTrigger, formatRelativeTime, t,
-} from '@timon/ui';
+  DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { MakeReachable } from '@/components/settings/devices-settings';
+import { setSettingValue } from '@/components/plugins-area/connectors/api';
+import { confirmAction } from '@/components/confirm-dialog/confirm-dialog-context';
+import { BRAND } from '@/lib/brand';
+import { fetchCapabilities, useCapabilities } from '@/lib/capabilities';
+import { copyToClipboard } from '@/lib/clipboard';
+import { t } from '@/lib/i18n';
+import { formatRelativeTime } from '@/lib/intl';
+import { useMe } from '@/hooks/use-me';
 import {
-  BRAND, copyToClipboard, fetchCapabilities, MakeReachable, toast, useCapabilities, useMe,
-} from '@timon/system';
-import {
-  fetchConnectedApps, fetchRemoteAccess, revokeConnectedApp, setPublicAccess, setSettingValue,
+  fetchConnectedApps, fetchRemoteAccess, revokeConnectedApp, setPublicAccess,
   type ConnectedApp, type PublishFailure, type RemoteAccessAddress,
-} from './api';
+} from '@/lib/mcp-remote-access';
 
 export const REMOTE_ACCESS_DOCS_URL = `https://docs.${BRAND.domain}/usage/connect-ai-tools`;
 

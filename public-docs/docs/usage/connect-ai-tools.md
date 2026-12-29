@@ -11,8 +11,6 @@ The access is off until you turn it on, and an update never turns it on for you.
 
 Open **Marketplace**, then the **MCP connectors** type under the tabs. At the top of **Discover**, the **Timon in your other tools** card has a **Turn on** button, for the administrator. Turned on, Timon answers outside apps on the addresses it already has; no new address is opened.
 
-The card is a [built-in plugin](plugins-gallery.md#built-in-plugins): you can disable or uninstall it, and it leaves this page.
-
 ![The Timon in your other tools card while the access is off, with its Turn on button](/img/ai-tools/card-off.webp)
 
 The **…** menu at the top right of the card holds the rest: **How to connect** (the three steps), a link to this guide, and **Turn off**, which stops every connected app at once.

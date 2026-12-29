@@ -263,10 +263,6 @@
     {
       "pkg": "@timon-ai/plugin-local-dictation",
       "source": "../plugins/local-dictation"
-    },
-    {
-      "pkg": "@timon-ai/plugin-mcp-remote-access",
-      "source": "../plugins/mcp-remote-access"
     }
   ]
 }

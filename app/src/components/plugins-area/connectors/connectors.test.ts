@@ -437,8 +437,7 @@ test('a section a plugin adds to mcp.featured is still painted', async () => {
 test('the address for other tools stands above the catalogue, compact while off, on Discover only', async () => {
   const { declareSlot, register, resetSlotsForTests } = await import('@/lib/plugin-host/slots');
   const { MCP_LEAD_SLOT } = await import('@/lib/mcp-tab-context');
-  const { packagePart } = await import('@/lib/package-client-test-dom');
-  const { RemoteAccessSection } = await packagePart<typeof import('../../../../../plugins/mcp-remote-access/src/section')>('mcp-remote-access', ['section.tsx']);
+  const { RemoteAccessSection } = await import('@/plugins-client/mcp-remote-access/remote-access-section');
   resetSlotsForTests();
   declareSlot(MCP_LEAD_SLOT, 'list');
   const dispose = register({ slot: MCP_LEAD_SLOT, pluginId: '@timon/http' }, RemoteAccessSection);
@@ -466,8 +465,7 @@ test('the address for other tools stands above the catalogue, compact while off,
 test('turned on, the card shows one action and keeps the rest in its menu', async () => {
   const { declareSlot, register, resetSlotsForTests } = await import('@/lib/plugin-host/slots');
   const { MCP_LEAD_SLOT } = await import('@/lib/mcp-tab-context');
-  const { packagePart } = await import('@/lib/package-client-test-dom');
-  const { RemoteAccessSection } = await packagePart<typeof import('../../../../../plugins/mcp-remote-access/src/section')>('mcp-remote-access', ['section.tsx']);
+  const { RemoteAccessSection } = await import('@/plugins-client/mcp-remote-access/remote-access-section');
   const { fetchCapabilities } = await import('@/lib/capabilities');
   resetSlotsForTests();
   declareSlot(MCP_LEAD_SLOT, 'list');
