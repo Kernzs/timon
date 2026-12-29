@@ -33,6 +33,7 @@ import { nameNavPage } from '@/lib/nav-labels';
 import { unavailableText, type PlanPipelineOption } from '@/lib/series-plan-pipelines';
 import { requestNavigation } from '@/lib/navigate-proposals';
 import { connectorCategoriesInOrder, connectorDomainKey } from '@/lib/plugin-browse';
+import { connectorsCategoryHref } from '@/lib/plugins-routes';
 import { useCapabilities } from '@/lib/capabilities';
 import { BRAND } from '@/lib/brand';
 import { fileViewer } from '@/lib/file-viewer';
@@ -62,7 +63,7 @@ export { useStoredLayout } from '@/hooks/use-stored-layout';
 export { pickableServers, type AccountConnectorsState } from '@/lib/account-connectors';
 export { useAgentLabels } from '@/lib/agent-label';
 export type { BackendCatalog } from '@/lib/backends';
-export { isModuleExplicitlyOn, isModuleOn, onCapabilities, useCapabilities } from '@/lib/capabilities';
+export { fetchCapabilities, isModuleExplicitlyOn, isModuleOn, onCapabilities, useCapabilities } from '@/lib/capabilities';
 export { chatMissionHref } from '@/lib/chat-island-params';
 export { dateTimeFormat } from '@/lib/intl';
 export { activeMachineId, machineSessionStorage } from '@/lib/machines/machine-storage';
@@ -123,7 +124,7 @@ export type { PoleRecord } from '@/app/agents/agents-client';
 export { useAgentsContentClass } from '@/app/agents/agents-widget-rails';
 export { dropConfirmText, dropDoneText } from '@/app/agents/drop-confirm';
 export { setProjectPole } from '@/app/agents/hierarchy-actions';
-export { useViewSearchShortcut, VIEW_SEARCH_KEYSHORTCUTS } from '@/app/agents/view-search-shortcut';
+export { useViewSearchShortcut, VIEW_SEARCH_KEYSHORTCUTS } from '@/lib/view-search-shortcut';
 export { deleteWorkspaceAfterConfirm } from '@/app/agents/workspace-directory';
 export { WorkspaceMenuSlot } from '@/app/agents/workspace-menu';
 export { AGENTS_STRUCTURE_CHANGED_EVENT } from '@/lib/agents-actions';
@@ -194,12 +195,31 @@ export { BRAND };
 export const PRODUCT_NAME: string = BRAND.displayName;
 export { machineScopedStorage } from '@/lib/machines/machine-storage';
 export { mdToSafeHtml } from '@/lib/markdown';
-export { useSettingsNavigation } from '@/lib/settings-navigation';
+export { openSettingsFromAnywhere, useSettingsNavigation } from '@/lib/settings-navigation';
 export type { ProjectSignalProblem } from '@/components/project-signal/project-signal';
 export type { ProjectSignalLineTone } from '@/components/project-signal/signal-line';
 export type { ClientContext } from './loader';
 export type { WidgetProps } from '@/components/widget-host/widget-props';
 export { sseOn } from '@/lib/sse-stream';
+// A voice call: the microphone, the sound and the consent stay with the app, the package holds the conversation.
+export { CallSphere } from '@/components/call/call-sphere';
+export { callHost, hangUpCall, type CallHost, type CallLease, type CallLeaseEnd } from '@/lib/voice/lease';
+export { beginCallQuiet } from '@/lib/voice/quiet';
+export { chooseAccount, chooseEngine, chosenAccount, chosenEngine, type AccountChoice } from '@/lib/voice/choice';
+export { consentRequest, subscribeCallConsent } from '@/lib/voice/consent';
+export { callEngines, subscribeCallEngines } from '@/lib/voice/engines';
+export { registerCallControl, type CallControl, type CallControlEvent, type CallControlView, type CallInterlocutor } from '@/lib/voice/control';
+export type { CallTurn } from '@/lib/voice/thread';
+export type { PlaybackReport } from '@/lib/voice/call-device';
+export { CallOpenError } from '@/lib/voice/errors';
+// The question form on screen, so that a call can fill the very one the person sees.
+export {
+  changeQuestionForm, closeQuestionForm, onQuestionForm, openQuestionForm, questionForm, settleQuestionForm, type QuestionForm,
+} from '@/lib/question-forms';
+export type { EngineRef } from '@/lib/voice/declaration';
+export type {
+  CallActivity, CallCommands, CallView, VoiceAccount, VoiceEngine, VoiceEngineEvent, VoiceEngineSession, VoiceErrorCode, VoiceStartOptions, VoiceUtterance,
+} from '@/lib/voice/contract';
 
 // Loaded on demand: every page of the app loads this kit.
 /** A conversation, as the chat page shows it, inside a screen of the package. */
@@ -308,9 +328,9 @@ export function openChat(agent: string, missionId: string): void {
 /** Official connectors as cards of the Connectors space. Loaded on demand: every page of the app loads this kit. */
 export const ConnectorCards = dynamic(() => import('@/components/plugins-area/connectors/connector-cards').then((m) => m.ConnectorCards), { ssr: false });
 
-/** The categories of the official connectors, named and ordered as the Connectors space's column does. */
-export function connectorCategories(): { id: AppCardCategory; label: string }[] {
-  return connectorCategoriesInOrder().map((id) => ({ id, label: t(connectorDomainKey(id)) }));
+/** The categories of the official connectors, named and ordered as the Connectors space's column does, each with its own view. */
+export function connectorCategories(): { id: AppCardCategory; label: string; href: string }[] {
+  return connectorCategoriesInOrder().map((id) => ({ id, label: t(connectorDomainKey(id)), href: connectorsCategoryHref(id) }));
 }
 
 /** Runs when a server is added, changed or removed, and while a consent runs elsewhere. Returns the way out. */
@@ -350,9 +370,11 @@ export function pipelineRefusal(option: PlanPipelineOption): string | null {
 }
 
 /** Fills a slot of one occupant by default: any plugin that takes the slot is painted instead, whichever came first. */
-export function registerDefaultOccupant(ctx: ClientContext, slot: string, Component: ComponentType): void {
+export function registerDefaultOccupant(
+  ctx: ClientContext, slot: string, Component: ComponentType, own: Pick<Parameters<ClientContext['slots']['register']>[0], 'bubble'> = {},
+): void {
   // `fallback` is the product's word, absent from the options a plugin is offered.
-  const options: Parameters<ClientContext['slots']['register']>[0] & { fallback: true } = { slot, fallback: true };
+  const options: Parameters<ClientContext['slots']['register']>[0] & { fallback: true } = { ...own, slot, fallback: true };
   ctx.slots.register(options, Component);
 }
 

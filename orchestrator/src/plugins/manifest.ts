@@ -324,8 +324,29 @@ import type { Capability } from '../host/types.js';
  * `contracts:define`, `contracts:implement` (sensitive, signed plugins only)
  * and `contracts:call:users` (sensitive): a manifest using any of them must
  * declare 39.
+ *
+ * 40 — call engines, speech synthesis and a replaceable call bubble
+ * (`kind: voice`, `kind: speech`, `ctx.voice`).
+ *
+ * 41 — messaging with no public route. A transport may `listen` on an outgoing
+ * connection instead of `receive`-ing HTTP requests, hand over a message with
+ * its sender, place, conversation and attachments, follow the life of a reply
+ * (`onAccepted`, `onProgress`, `onFinished`), carry the agent's questions
+ * (`onQuestion`, under `questions:answer`) and write on the agent's behalf in
+ * the places the owner opened (`places`, `post`). And `status`, `access` and
+ * `remove` of `ctx.connections`. Additive and not gated: a transport written
+ * for contract 3 runs as before, one with no `receive` is refused by an older
+ * daemon when it registers.
+ *
+ * 42 — HTML cards over messaging. A transport that declares `cards` gets the
+ * cards an agent shows with `ui_render` while it answers one of its messages,
+ * one `send` step each, and hands a tap back through `sink.cardAction`. A tap
+ * reaches the agent as data from a third party: it answers no question and no
+ * permission. Additive and not gated: without `cards` nothing changes, and an
+ * older daemon ignores it. Same wave: the list slot `mcp.lead`, above what the
+ * Connectors Discover page offers (`SLOT_API_VERSIONS`).
  */
-export const PLUGIN_API_VERSION = 39;
+export const PLUGIN_API_VERSION = 42;
 
 /** First contract that knows `license.features` and `ctx.license.entitled`. */
 export const LICENSE_FEATURES_API_VERSION = 32;
@@ -410,6 +431,8 @@ export const MASCOT_PARTS_SLOT = 'mascot.parts';
  * plugin, then its bundle dies on a missing import nobody sees.
  */
 export const SLOT_API_VERSIONS: Readonly<Record<string, number>> = Object.freeze({
+  'voice.engine': 40, 'speech.engine': 40, 'call.bubble': 40,
+  'mcp.lead': 42,
   notices: 17,
   'notices.card': 17,
   'updates.dialog': 17,
@@ -602,6 +625,7 @@ export const PLUGIN_PERMISSIONS = [
   'onboarding:read',
   // API 14 — a dictation engine hears the user's voice (TODO #484). Sensitive.
   'dictation:engine',
+  'voice:engine', 'speech:engine', 'call:bubble',
   // API 19 — the GitHub repository of a project (`ctx.forge`). Both sensitive.
   'forge:read',
   'forge:propose',
@@ -695,6 +719,8 @@ export const SENSITIVE_PLUGIN_PERMISSIONS = Object.freeze([
   'browser:control', // drives a signed-in browsing session and can fill saved credentials
   'browser:annotations:read', // what the user pointed at in their browser, what they said about it and what the page showed
   'browser:annotations:write', // resolves, links and deletes those annotations
+  'voice:engine', // receives microphone audio and possibly conversation history
+  'speech:engine', // receives replies for synthesis
   'dictation:engine', // hears the user's voice and turns it into text, which may leave the window
   'forge:read', // a project's issues and pull requests, read with the project's GitHub account, private repositories included
   'forge:propose', // puts a public comment, to be published under the project's GitHub account, before a person
@@ -728,6 +754,7 @@ export function sensitivePermissions(permissions: readonly string[]): string[] {
  * `SENSITIVE_PLUGIN_PERMISSIONS`; a permission belongs to exactly one of the two.
  */
 export const ORDINARY_PLUGIN_PERMISSIONS = Object.freeze([
+  'call:bubble', // displays the current call and its recent turns
   'missions:spawn', // the caller's own missions, bounded by the operator's `pluginPolicy.spawn`
   'missions:read', // the caller's missions and their skeleton, no content
   'kanban:write', // creates and updates tasks on the caller's own board
@@ -825,6 +852,8 @@ export const PLUGIN_KINDS = [
   'behavior',
   'provider',
   'dictation',
+  'voice',
+  'speech',
   'bundle',
   'team',
 ] as const;
@@ -851,6 +880,8 @@ const KIND_SLOT: Readonly<Record<PluginKind, string | null>> = Object.freeze({
   behavior: null,
   provider: null,
   dictation: 'dictation.engine',
+  voice: 'voice.engine',
+  speech: 'speech.engine',
   bundle: null,
   team: null,
 });
@@ -1137,6 +1168,20 @@ const DictationEngineDeclSchema = z.object({
 });
 export type PluginDictationEngineDecl = z.infer<typeof DictationEngineDeclSchema>;
 
+const SpeechEngineSchema = DictationEngineDeclSchema.extend({
+  webrtc: z.string().trim().min(1).max(80).regex(/^[^\x00-\x1f\x7f]+$/).optional(),
+}).strict();
+const VoiceEngineSchema = SpeechEngineSchema.extend({ context: z.literal('history').optional() });
+const distinctEngines = (list: { id: string }[]) => new Set(list.map(e => e.id)).size === list.length;
+const PluginVoiceSchema = z.object({
+  engines: z.array(VoiceEngineSchema).min(1).max(8).refine(distinctEngines, 'duplicate engine id'),
+}).strict();
+const PluginSpeechSchema = z.object({
+  engines: z.array(SpeechEngineSchema).min(1).max(8).refine(distinctEngines, 'duplicate engine id'),
+}).strict();
+export type PluginVoiceDecl = z.infer<typeof PluginVoiceSchema>;
+export type PluginSpeechDecl = z.infer<typeof PluginSpeechSchema>;
+
 /**
  * What a `dictation` plugin says of itself (API 14). `models` is a pack of
  * models for the built-in native engine: a JSON file INSIDE the package, same
@@ -1370,6 +1415,8 @@ export const PluginManifestSchema = z.object({
   provider: PluginProviderSchema.optional(),
   /** Read for `kind: dictation` only; see `PluginDictationSchema`. */
   dictation: PluginDictationSchema.optional(),
+  voice: PluginVoiceSchema.optional(),
+  speech: PluginSpeechSchema.optional(),
   /** The parts of a mascot pack (API 15); see `PluginMascotSchema`. */
   mascot: PluginMascotSchema.optional(),
   /** Read for `kind: team` only (API 21); see `TeamSchema`. */
@@ -1512,6 +1559,8 @@ function kindMismatch(manifest: PluginManifest): string | null {
 
   const dictation = dictationMismatch(manifest);
   if (dictation) return dictation;
+  const calls = callMismatch(manifest);
+  if (calls) return calls;
 
   const mascot = mascotMismatch(manifest);
   if (mascot) return mascot;
@@ -1550,6 +1599,7 @@ function kindMismatch(manifest: PluginManifest): string | null {
       }
       continue;
     }
+    if (kind === 'overlay' && slots.includes('call.bubble')) continue;
     const required = KIND_SLOT[kind];
     if (required && !slots.includes(required)) {
       return `\`kind: ${kind}\` but \`client.slots\` does not name \`${required}\` — this slot admits exact names only, a \`*.widget\` zone does not stand in for it.`;
@@ -1610,7 +1660,36 @@ function dictationMismatch(manifest: PluginManifest): string | null {
   if (!block || (!block.engines.length && !block.models)) {
     return '`kind: dictation` needs a `dictation` block with at least one engine or a `models` pack — it says where the voice goes.';
   }
-  for (const engine of block.engines) {
+  return egressProblem(manifest, block.engines);
+}
+
+function callMismatch(manifest: PluginManifest): string | null {
+  const slots = manifest.client?.slots ?? [];
+  for (const kind of ['voice', 'speech'] as const) {
+    const block = manifest[kind];
+    const permission = `${kind}:engine` as const;
+    if (!manifest.kind.includes(kind)) {
+      if (block || slots.includes(`${kind}.engine`) || manifest.permissions.includes(permission)) {
+        return `${kind}.engine needs kind: ${kind}.`;
+      }
+      continue;
+    }
+    if (!manifest.permissions.includes(permission)) return `kind: ${kind} needs permission ${permission}.`;
+    if (!block) return `kind: ${kind} needs a ${kind}.engines declaration.`;
+    const problem = egressProblem(manifest, block.engines);
+    if (problem) return problem;
+  }
+  if (slots.includes('call.bubble') || manifest.permissions.includes('call:bubble')) {
+    if (!manifest.kind.includes('overlay') || !slots.includes('call.bubble') || !manifest.permissions.includes('call:bubble')) {
+      return 'call.bubble needs kind: overlay, the call.bubble slot and permission call:bubble.';
+    }
+  }
+  return null;
+}
+
+function egressProblem(manifest: PluginManifest, engines: (PluginDictationEngineDecl & { webrtc?: string })[]): string | null {
+  for (const engine of engines) {
+    if (engine.webrtc && engine.egress === 'none') return 'WebRTC requires a destination other than egress: none.';
     if (Array.isArray(engine.egress) && !manifest.permissions.includes('http:outbound')) {
       return `engine \`${engine.id}\` sends the voice to ${engine.egress.join(', ')} but the plugin does not declare \`http:outbound\`.`;
     }
@@ -1675,9 +1754,14 @@ function secretsHttpMismatch(manifest: PluginManifest): string | null {
  * package without one would be admitted, then fail at the first dictation.
  * Judged by the loader, which alone knows whether a host half exists.
  */
-export function dictationHostProblem(manifest: Pick<PluginManifest, 'dictation'>, hasHostHalf: boolean): string | null {
+export function daemonAudioEngine(manifest: Pick<PluginManifest, 'dictation' | 'voice' | 'speech'>) {
+  return [manifest.dictation, manifest.voice, manifest.speech].flatMap(block => block?.engines ?? [])
+    .find(engine => engine.runtime === 'daemon');
+}
+
+export function dictationHostProblem(manifest: Pick<PluginManifest, 'dictation' | 'voice' | 'speech'>, hasHostHalf: boolean): string | null {
   if (hasHostHalf) return null;
-  const engine = manifest.dictation?.engines.find((e) => e.runtime === 'daemon');
+  const engine = daemonAudioEngine(manifest);
   return engine
     ? `engine \`${engine.id}\` runs in the daemon but the plugin has no host half (\`main\` or \`index.js\`) to serve its \`ctx.api\` routes.`
     : null;
@@ -1688,15 +1772,21 @@ export function dictationHostProblem(manifest: Pick<PluginManifest, 'dictation'>
  * per engine, for the install sheets (`timon plugin add`, the gallery's
  * preview). Empty for any other plugin.
  */
-export function dictationEgressLines(manifest: Pick<PluginManifest, 'kind' | 'dictation'>): string[] {
-  if (!manifest.kind.includes('dictation') || !manifest.dictation) return [];
-  const lines = manifest.dictation.engines.map((engine) => {
-    const where = engine.egress === 'none' ? 'stays in this window'
-      : engine.egress === 'daemon' ? 'is sent to the daemon of the active machine'
-      : `is sent to ${engine.egress.join(', ')}`;
-    return `${engine.id}: your voice ${where}`;
-  });
-  if (manifest.dictation.models) lines.push('models: brings models for the built-in engine; your voice stays on this machine');
+export function dictationEgressLines(manifest: Pick<PluginManifest, 'kind' | 'dictation' | 'voice' | 'speech' | 'permissions'>): string[] {
+  const lines: string[] = [];
+  if (manifest.permissions.includes('call:bubble')) lines.push('call bubble: reads recent turns during the call');
+  for (const kind of ['dictation', 'voice', 'speech'] as const) {
+    for (const engine of manifest[kind]?.engines ?? []) {
+      const where = engine.egress === 'none' ? 'stays in this window'
+        : engine.egress === 'daemon' ? 'is sent to the daemon of the active machine'
+        : `is sent to ${engine.egress.join(', ')}`;
+      const data = kind === 'speech' ? 'reply text' : kind === 'voice' ? 'call audio and reply text' : 'your voice';
+      const rtc = 'webrtc' in engine && engine.webrtc ? `; WebRTC: ${engine.webrtc}` : '';
+      const history = 'context' in engine && engine.context ? '; includes recent messages' : '';
+      lines.push(`${engine.id}: ${data} ${where}${rtc}${history}`);
+    }
+  }
+  if (manifest.dictation?.models) lines.push('models: brings models for the built-in engine; your voice stays on this machine');
   return lines;
 }
 

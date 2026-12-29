@@ -2,6 +2,8 @@
 
 import type { ComponentType } from 'react';
 import type { IslandParams } from '@/lib/island-tree';
+import { CALL_BUBBLE_SLOT, VOICE_ENGINE_SLOT, SPEECH_ENGINE_SLOT, readEngine, type CallBubbleOptions, type VoiceEngine, type SpeechEngine } from '../voice/contract';
+import { callDestination } from '../voice/destination';
 import { DICTATION_ENGINE_SLOT, dictationEngineProblem, type DictationEngine } from '@/lib/dictation/contract';
 import { DICTATION_ENGINE_PERMISSION, clientPluginHolds } from './plugin-permissions';
 import { MASCOT_PARTS_SLOT, MASCOT_PART_SLUG_RE, mascotPartProblem, type MascotPart } from '@/lib/mascot/parts-contract';
@@ -310,6 +312,10 @@ export type SlotEntry = {
   page?: PageOptions;
   /** The engine of a `dictation.engine` entry; see `RegisterOptions.dictation`. */
   dictation?: DictationEngine;
+  voice?: VoiceEngine;
+  speech?: SpeechEngine;
+  /** See `RegisterOptions.bubble`. */
+  bubble?: CallBubbleOptions;
   /** The part of a `mascot.parts` entry, checked; see `RegisterOptions.mascotPart`. */
   mascotPart?: MascotPart;
   /** See `RegisterOptions.official`. */
@@ -381,6 +387,10 @@ export type RegisterOptions = {
    * else, and only for a plugin that holds `dictation:engine`.
    */
   dictation?: DictationEngine;
+  voice?: VoiceEngine;
+  speech?: SpeechEngine;
+  /** Read for `call.bubble` only: whether the occupant wants a window of its own (API 40). */
+  bubble?: CallBubbleOptions;
   /**
    * A part of a mascot pack (client API 15): a skull, a fur, eyes or an
    * accessory, as data. Read for `mascot.parts` only, where it is mandatory
@@ -484,9 +494,29 @@ function sectionRefusal(options: RegisterOptions): string | null {
 /** A component for an entry that is data only (a mascot part): it is never painted. */
 const NOTHING: ComponentType = () => null;
 
+function callRegistration(options: RegisterOptions, slot: Slot): RegisterOptions {
+  if (options.slot === CALL_BUBBLE_SLOT) {
+    if (!clientPluginHolds(options.pluginId, 'call:bubble')) throw new Error('Missing call:bubble permission');
+    if (options.fallback && !options.official) throw new Error('Only the product supplies the default bubble');
+    const frame = options.bubble?.frame;
+    if (frame !== undefined && frame !== 'window' && frame !== 'none') throw new Error('Unknown call bubble frame');
+  } else if (options.bubble !== undefined) throw new Error('Unexpected call bubble options');
+  for (const kind of ['voice', 'speech'] as const) {
+    if (options[kind] !== undefined && options.slot !== kind + '.engine') throw new Error('Unexpected ' + kind + ' engine');
+  }
+  if (options.slot !== VOICE_ENGINE_SLOT && options.slot !== SPEECH_ENGINE_SLOT) return options;
+  const kind = options.slot === VOICE_ENGINE_SLOT ? 'voice' : 'speech';
+  if (!clientPluginHolds(options.pluginId, kind + ':engine')) throw new Error('Missing ' + kind + ':engine permission');
+  const engine = kind === 'voice' ? readEngine(kind, options.voice) : readEngine(kind, options.speech);
+  if ([...slot.entries.values()].some(e => e[kind]?.id === engine.id)) throw new Error('Engine id already registered');
+  if (!callDestination(kind, { pluginId: options.pluginId, engineId: engine.id })) throw new Error('Undeclared engine destination');
+  return { ...options, key: options.key ?? engine.id, [kind]: engine };
+}
+
 export function register(options: RegisterOptions, Component: ComponentType = NOTHING): () => void {
   const slot = slots.get(options.slot);
   if (!slot) throw new Error(`Slot not declared: ${options.slot}`);
+  options = callRegistration(options, slot);
   const refusal = dictationRefusal(options, slot) ?? mascotPartRefusal(options) ?? sectionRefusal(options);
   if (refusal) throw new Error(refusal);
   warnDeprecatedSlot(options);
@@ -525,6 +555,7 @@ export function register(options: RegisterOptions, Component: ComponentType = NO
   }
 
   slot.entries.set(entryKey, {
+    voice: options.voice, speech: options.speech, bubble: options.bubble,
     id, pluginId: options.pluginId, key: options.key, section: options.section, Component,
     widget: options.widget, island: options.island, view: options.view, page: options.page, dictation: options.dictation, mascotPart: options.mascotPart, official: options.official, fallback: options.fallback,
     order: options.order ?? Number.POSITIVE_INFINITY, seq: sequence,
@@ -1157,6 +1188,9 @@ function declareBootSlots(): void {
   // engine must still reach the composer. The layout host skips a slot that
   // already exists and never collapses it.
   declareSlot(DICTATION_ENGINE_SLOT, 'keyed');
+  declareSlot(VOICE_ENGINE_SLOT, 'keyed');
+  declareSlot(SPEECH_ENGINE_SLOT, 'keyed');
+  declareSlot(CALL_BUBBLE_SLOT, 'single');
 }
 
 export function resetSlotsForTests(): void {

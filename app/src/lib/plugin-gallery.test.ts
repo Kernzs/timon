@@ -79,7 +79,7 @@ test('a revoked plugin says Timon revoked it and that its data is kept', () => {
     assert.match(blockedTone(card), /destructive/, 'a revocation reads in red');
     const unsigned = toCardData(plugin({ state: 'skipped', reason: 'skipped:unsigned', error: 'SIGNATURE absent' }));
     assert.equal(unsigned.revoked, false);
-    assert.match(blockedTone(unsigned), /amber/, 'any other refusal stays amber');
+    assert.match(blockedTone(unsigned), /warning/, 'any other refusal stays a warning');
   } finally {
     setLocale(locale);
   }

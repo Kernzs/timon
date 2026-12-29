@@ -307,8 +307,8 @@ export function QueueRail({ handle, className }: WidgetProps) {
 
         .qr-needs-action {
           font-size: 10px;
-          color: #f59e0b;
-          text-shadow: 0 0 6px rgba(245,158,11,.7);
+          color: hsl(var(--warning));
+          text-shadow: 0 0 6px hsl(var(--warning) / 0.7);
           animation: qr-na-blink 1.4s ease-in-out infinite;
         }
         @keyframes qr-na-blink {
@@ -316,10 +316,10 @@ export function QueueRail({ handle, className }: WidgetProps) {
           50% { opacity: 0.3; }
         }
         .qr-validation-badge {
-          background: rgba(245,158,11,0.12);
-          border: 1px solid rgba(245,158,11,0.35);
-          color: #f59e0b;
-          text-shadow: 0 0 4px rgba(245,158,11,0.4);
+          background: hsl(var(--warning) / 0.1);
+          border: 1px solid hsl(var(--warning) / 0.4);
+          color: hsl(var(--warning));
+          text-shadow: 0 0 4px hsl(var(--warning) / 0.4);
           animation: qr-na-blink 1.4s ease-in-out infinite;
         }
 

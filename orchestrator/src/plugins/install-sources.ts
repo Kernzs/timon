@@ -60,7 +60,7 @@ import type { TeamDocument } from './team-document.js';
 import { currentNodeRuntime, nodeEngineProblem, nodeEngineRange } from './node-engine.js';
 import { pluginCategories, type PluginCategory } from './categories.js';
 import {
-  dictationEgressLines, PLUGIN_API_VERSION, readManifest, sensitivePermissions, type PluginDictationEngineDecl, type PluginManifest,
+  dictationHostProblem, dictationEgressLines, PLUGIN_API_VERSION, readManifest, sensitivePermissions, type PluginDictationEngineDecl, type PluginManifest,
 } from './manifest.js';
 import { PLUGIN_PUBLIC_KEYS, unsignedPluginsAllowed, unsignedTeamPackLoads, type PluginPublicKey } from './pubkey.js';
 import { verifyPluginDirectory } from './signature.js';
@@ -130,6 +130,8 @@ export type BundleChildPreview = {
   /** Same as `PluginPreview.provider`; `null` when it is not a provider, or will not load. */
   provider: PluginPreview['provider'];
   /** Same as `PluginPreview.dictation`; `null` when it takes no voice, or will not load. */
+  voice?: PluginManifest['voice'];
+  speech?: PluginManifest['speech'];
   dictation: PluginPreview['dictation'];
   /** Same as `PluginPreview.replaces`, for this child (TODO #684). */
   replaces: string | null;
@@ -221,6 +223,8 @@ export type PluginPreview = {
    * `lines`, the same said in one English sentence per engine, for a sheet that
    * has no translation of its own (`dictationEgressLines`).
    */
+  voice?: PluginManifest['voice'];
+  speech?: PluginManifest['speech'];
   dictation: { engines: PluginDictationEngineDecl[]; models: string | null; lines: string[] } | null;
   /**
    * The secrets and hosts the manifest names (`secrets`, `http.hosts`, TODO #599),
@@ -753,7 +757,8 @@ export class PluginInstallSources {
       const json = packageJsonOf(dir);
       const res = json ? readManifest(json) : null;
       // A `models` pack a link takes out of the package: the loader refuses it like a bad manifest.
-      if (!res?.ok || dictationModelsProblem(dir, res.manifest) || teamDocumentProblem(dir, res.manifest)
+      if (!res?.ok || dictationHostProblem(res.manifest, hasHostHalf(dir, json, res.manifest))
+        || dictationModelsProblem(dir, res.manifest) || teamDocumentProblem(dir, res.manifest)
         || standaloneIconProblem(dir, res.manifest)) continue;
       // Last one wins, as in `expandBundle`.
       provided.set(res.manifest.id, { pkg: name, dir, json, version: typeof json?.version === 'string' ? json.version : '0.0.0', manifest: res.manifest });
@@ -788,6 +793,8 @@ export class PluginInstallSources {
           signature,
           vault: loads ? pluginVaultRequests(child.manifest, { takenOver }) : null,
           provider: loads ? providerPreview(child.manifest) : null,
+          ...(loads && child.manifest.voice && { voice: child.manifest.voice }),
+          ...(loads && child.manifest.speech && { speech: child.manifest.speech }),
           dictation: loads ? dictationPreview(child.manifest) : null,
           replaces: takenOver ? boundPluginPackage(id)?.pkg ?? null : null,
           engineError,
@@ -1140,7 +1147,8 @@ export class PluginInstallSources {
     const res = readManifest(json);
     // A `models` pack a link takes out of the package is refused like a bad manifest:
     // the form of the path was checked, not where it leads.
-    const modelsProblem = res.ok ? dictationModelsProblem(dir, res.manifest) ?? standaloneIconProblem(dir, res.manifest) : null;
+    const modelsProblem = res.ok ? dictationHostProblem(res.manifest, hasHostHalf(dir, json, res.manifest))
+      ?? dictationModelsProblem(dir, res.manifest) ?? standaloneIconProblem(dir, res.manifest) : null;
     // The team document too: admission reads it, pack rules included, before anything lands.
     const team = res.ok && !modelsProblem ? readTeamDocument(dir, res.manifest) : null;
     const packageProblem = modelsProblem ?? team?.problem ?? null;
@@ -1177,6 +1185,8 @@ export class PluginInstallSources {
       settings: (manifest?.settings ?? []).map((s) => s.label),
       webhooks: (manifest?.webhooks ?? []).map((w) => w.name),
       provider: manifest ? providerPreview(manifest) : null,
+      ...(manifest?.voice && { voice: manifest.voice }),
+      ...(manifest?.speech && { speech: manifest.speech }),
       dictation: manifest ? dictationPreview(manifest) : null,
       vault: manifest ? pluginVaultRequests(manifest, { takenOver }) : null,
       spawn: manifest && declaresSpawn(manifest)
@@ -1412,11 +1422,12 @@ function teamPreview(document: TeamDocument): TeamPreview {
 }
 
 function dictationPreview(manifest: PluginManifest): PluginPreview['dictation'] {
-  if (!manifest.kind.includes('dictation') || !manifest.dictation) return null;
+  const lines = dictationEgressLines(manifest);
+  if (!manifest.dictation) return lines.length ? { engines: [], models: null, lines } : null;
   return {
     engines: manifest.dictation.engines.map((e) => ({ ...e, egress: Array.isArray(e.egress) ? [...e.egress] : e.egress })),
     models: manifest.dictation.models ?? null,
-    lines: dictationEgressLines(manifest),
+    lines,
   };
 }
 

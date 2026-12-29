@@ -114,6 +114,7 @@ var API_AREAS = [
   "backup",
   "bots",
   "browser",
+  "call",
   "capabilities",
   "chat",
   "chrome-agent",

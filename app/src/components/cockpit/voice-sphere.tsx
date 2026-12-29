@@ -121,6 +121,8 @@ export default function VoiceSphere({ state, analyser }: Props) {
       const height = host.clientHeight;
       sized = width > 0 && height > 0;
       if (!sized) return;
+      pace.resized(width * height);
+      lastRung = pace.rung;
       scene.resize(width, height, PIXEL_RATIOS[pace.rung]!);
       stale = true;
     };

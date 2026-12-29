@@ -510,7 +510,7 @@ test('the permissions that act on other people\'s work or validate an action are
     'questions:answer', 'missions:control', 'missions:transcript', 'kanban:delete', 'kanban:read:project', 'triggers:write', 'triggers:execute',
     'routines:write', 'pipelines:write', 'pipelines:run', 'workflows:run', 'memory:write', 'chat:command', 'agents:manage', 'messages:send', 'host:exec',
     'projects:manage', 'memory:read', 'chat:media', 'secrets:read', 'mcp:issue', 'connections:users:read', 'accounts:manage', 'plugins:manage',
-    'browser:control', 'browser:annotations:read', 'browser:annotations:write', 'dictation:engine', 'connections:users:write',
+    'browser:control', 'browser:annotations:read', 'browser:annotations:write', 'dictation:engine', 'voice:engine', 'speech:engine', 'connections:users:write',
   ]) assert.ok((SENSITIVE_PLUGIN_PERMISSIONS as readonly string[]).includes(permission), permission);
   // Public documentation is not a secret.
   assert.ok(!(SENSITIVE_PLUGIN_PERMISSIONS as readonly string[]).includes('docs:read'));
@@ -649,6 +649,27 @@ test('`provider` is read only for `kind: provider`', () => {
   const res = readManifest(pkg({ provider: { binaries: [{ name: 'agent' }] } }));
   assert.ok(!res.ok);
   assert.match(res.message, /provider/);
+});
+
+test('call slots refuse missing rights, older APIs and inconsistent destinations', () => {
+  for (const kind of ['voice', 'speech']) {
+    const engine = { id: 'my-engine', runtime: 'page', egress: 'none' };
+    const base = { kind, permissions: [kind + ':engine'], client: { slots: [kind + '.engine'] }, [kind]: { engines: [engine] } };
+    for (const invalid of [{ permissions: [] }, { apiVersion: 39 }, { client: undefined }, { kind: 'behavior' },
+      { [kind]: undefined }, { [kind]: { engines: [] } }, { [kind]: { engines: [engine, engine] } }]) {
+      refusal(pkg({ ...base, ...invalid }));
+    }
+    for (const change of [{ runtime: 'daemon' }, { webrtc: 'Service' }, { egress: ['api.example.org'] },
+      { egress: 'daemon', webrtc: ' ' }, { context: 'everything' }, { id: '?' }]) {
+      refusal(pkg({ ...base, [kind]: { engines: [{ ...engine, ...change }] } }));
+    }
+    assert.ok(readManifest(pkg(base)).ok);
+  }
+  const bubble = { kind: 'overlay', client: { slots: ['call.bubble'] }, permissions: ['call:bubble'] };
+  refusal(pkg({ ...bubble, permissions: [] }));
+  refusal(pkg({ ...bubble, apiVersion: 39 }));
+  refusal(pkg({ ...bubble, kind: 'behavior' }));
+  assert.ok(readManifest(pkg(bubble)).ok);
 });
 
 // --- kind: dictation (API 14, TODO #484). Refusals first: an engine hears the user's voice.

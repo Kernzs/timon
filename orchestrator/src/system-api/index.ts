@@ -79,6 +79,7 @@ const AREAS = {
   triggers: () => import('./triggers.js'),
   upkeep: () => import('./upkeep.js'),
   vault: () => import('./vault.js'),
+  voice: () => import('./voice.js'),
   workers: () => import('./workers.js'),
   workflows: () => import('./workflows.js'),
 } satisfies Record<string, () => Promise<SystemArea>>;

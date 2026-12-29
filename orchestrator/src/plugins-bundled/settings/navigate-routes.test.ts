@@ -19,6 +19,7 @@ const { registerNavigateRoutes } = await import('./navigate-routes.js');
 const { registerLayoutProposalRoutes } = await import('./layout-proposals.js');
 const { dbApi } = await import('../../db.js');
 const { bus } = await import('../../bus.js');
+const { callControl } = await import('../../plugins/voice-facade.js');
 const { toPublicBundled } = await import('../../plugins/public.js');
 type PluginPublic = import('../../plugins/public.js').PluginPublic;
 
@@ -284,4 +285,54 @@ test('without a grant the page waits for a click; with one it opens at once, unt
   assert.equal((await call('DELETE', '/api/navigate/grant', asOwner)).status, 200);
   assert.equal((await call('POST', '/api/navigate/proposals', asAgent, go)).json.status, 'pending');
   bus.off('event', onEvent);
+});
+
+test('during a voice call the page opens without a click, for the account and the mission of that call only', async () => {
+  const offers: Array<{ userId: string; missionId: string; path: string; suggested: boolean }> = [];
+  // The host of the calls: the owner holds one with `n-mission`, nobody else holds any.
+  let live = true;
+  const control = callControl();
+  control.onPage((userId, missionId, page, suggested) => {
+    offers.push({ userId, missionId, path: page.path, suggested });
+    if (!live || userId !== owner.id || missionId !== 'n-mission') return null;
+    return suggested ? 'asked' : 'opened';
+  });
+  const broadcast: string[] = [];
+  const onEvent = (ev: { kind: string }) => { if (ev.kind === 'ui_navigate') broadcast.push(ev.kind); };
+  bus.on('event', onEvent);
+  const decided = late.length;
+  try {
+    const opened = await call('POST', '/api/navigate/proposals', asAgent, { path: '/agents' });
+    assert.deepEqual([opened.status, opened.json.status], [200, 'navigated']);
+    // The card stays as a trace, already followed, and the agent is not woken for it.
+    const trace = dbApi.getLayoutProposal(opened.json.id as string);
+    assert.deepEqual([trace?.status, trace?.mission_id, trace?.owner_user_id], ['applied', 'n-mission', owner.id]);
+    assert.equal(late.length, decided);
+    assert.deepEqual(broadcast, [], 'only the tab of the call goes there');
+
+    // The agent's own idea waits for the person.
+    const idea = await call('POST', '/api/navigate/proposals', asAgent, { path: '/agents', suggest: true });
+    assert.deepEqual([idea.status, idea.json.status], [202, 'pending']);
+    assert.match(idea.json.message as string, /asks them aloud/);
+    assert.equal((await call('POST', '/api/navigate/proposals', asAgent, { path: '/agents', suggest: 'yes' })).status, 400);
+
+    // Another account without a call keeps its card, and its agent never reaches the owner's call.
+    const other = await call('POST', '/api/navigate/proposals', asKanbanAgent, { path: '/kanban' });
+    assert.deepEqual([other.status, other.json.status], [202, 'pending']);
+    assert.deepEqual(offers.at(-1), { userId: kanbanOnly.id, missionId: 'n-kanban-mission', path: '/kanban', suggested: false });
+
+    // A page the person may not open is refused before any call hears of it.
+    const before = offers.length;
+    assert.equal((await call('POST', '/api/navigate/proposals', asKanbanAgent, { path: '/agents' })).status, 400);
+    assert.equal((await call('POST', '/api/navigate/proposals', asOwner, { path: '/agents' })).status, 403);
+    assert.equal((await call('POST', '/api/navigate/proposals', null, { path: '/agents' })).status, 401);
+    assert.equal(offers.length, before);
+
+    live = false;
+    assert.equal((await call('POST', '/api/navigate/proposals', asAgent, { path: '/agents' })).json.status, 'pending', 'the call is over');
+  } finally {
+    control.dispose();
+    bus.off('event', onEvent);
+  }
+  assert.equal((await call('POST', '/api/navigate/proposals', asAgent, { path: '/agents' })).json.status, 'pending', 'no call package');
 });

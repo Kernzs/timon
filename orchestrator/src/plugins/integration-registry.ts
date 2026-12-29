@@ -268,12 +268,26 @@ export function createIntegrationRegistries() {
       };
     }),
     transports: new IntegrationRegistry<PluginTransportDefinition>((definition) => {
-      requireFunction(definition.receive, 'receive');
+      if (definition.listen === undefined) requireFunction(definition.receive, 'receive');
       requireFunction(definition.send, 'send');
+      if (definition.access !== undefined && definition.access !== 'host' && definition.access !== 'transport') {
+        throw new PluginIntegrationError('invalid', "access must be 'host' or 'transport'");
+      }
+      const cards = transportCards(definition.cards);
+      const optional: Partial<PluginTransportDefinition> = {};
+      for (const member of ['receive', 'listen', 'onAccepted', 'onProgress', 'onFinished', 'onQuestion', 'places', 'post'] as const) {
+        const value = definition[member];
+        if (value === undefined) continue;
+        requireFunction(value, member);
+        Object.assign(optional, { [member]: value.bind(definition) });
+      }
       return {
         name: definition.name, version: definition.version, configSchema: schemaSnapshot(definition.configSchema),
         timeoutMs: integrationTimeout(definition.timeoutMs),
-        receive: definition.receive.bind(definition), send: definition.send.bind(definition),
+        send: definition.send.bind(definition), ...optional,
+        ...(cards ? { cards } : {}),
+        sendsAttachments: definition.sendsAttachments === true,
+        access: definition.access ?? (definition.listen ? 'host' : 'transport'),
       };
     }),
     connectionTypes: new IntegrationRegistry<PluginConnectionTypeDefinition>(normalizeConnectionType),
@@ -284,6 +298,21 @@ export function createIntegrationRegistries() {
     }, (pluginId, { contract }) => contractImplementationId(contract, pluginId)),
     listeners: new BusinessEventListeners(),
   };
+}
+
+/** A copy: the limits a transport declared cannot move under the host. */
+function transportCards(value: PluginTransportDefinition['cards']): PluginTransportDefinition['cards'] {
+  if (value === undefined) return undefined;
+  const limit = (bytes: unknown): bytes is number => typeof bytes === 'number' && Number.isSafeInteger(bytes) && bytes > 0;
+  if (!value || typeof value !== 'object' || !limit(value.maxHtmlBytes) || (value.maxCompressedBytes !== undefined && !limit(value.maxCompressedBytes))) {
+    throw new PluginIntegrationError('invalid', 'cards needs maxHtmlBytes, and maxCompressedBytes when set, as positive whole numbers');
+  }
+  const guide = text(value.guide, 2000, 'cards.guide', true);
+  return Object.freeze({
+    maxHtmlBytes: value.maxHtmlBytes,
+    ...(value.maxCompressedBytes === undefined ? {} : { maxCompressedBytes: value.maxCompressedBytes }),
+    ...(guide === undefined ? {} : { guide }),
+  });
 }
 
 const FIELD_KEY = /^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/;

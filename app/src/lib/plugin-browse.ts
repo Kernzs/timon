@@ -13,7 +13,7 @@ export type PluginType = Exclude<BrowseType, 'mcp' | 'skill'>;
 
 export const BROWSE_DOMAINS = [
   'communication', 'development', 'publishing', 'agents', 'voice', 'monitoring',
-  'productivity', 'data', 'design', 'payments', 'other',
+  'productivity', 'data', 'design', 'payments', 'marketing', 'research', 'automation', 'other',
 ] as const;
 export type BrowseDomain = (typeof BROWSE_DOMAINS)[number];
 
@@ -63,6 +63,9 @@ export const CONNECTOR_DOMAINS: Readonly<Record<AppCardCategory, BrowseDomain>> 
   design: 'design',
   productivity: 'productivity',
   business: 'payments',
+  marketing: 'marketing',
+  research: 'research',
+  automation: 'automation',
 };
 
 /** A connector's category is worded as the domain of the column it sits in. */

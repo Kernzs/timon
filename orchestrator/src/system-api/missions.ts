@@ -7,6 +7,7 @@ import { BackendExhaustedError, isAutonomousMission, notifyMissionResourceKill, 
 import { loadConfig } from '../agent-config.js';
 import { defaultBackendName, getBackend } from '../backends/index.js';
 import { bus } from '../bus.js';
+import { isChromeOrigin } from '../chrome-extension/origin.js';
 import { dbApi } from '../db.js';
 import { sendMissionTurn } from '../plugins-bundled/missions/routes.js';
 import { authorizeSubagent } from '../plugins-bundled/missions/subagent-routes.js';
@@ -52,7 +53,12 @@ export function open() {
       const mission = dbApi.getMission(id);
       return !!mission && answersElicitations(missionBackend(mission));
     },
-    sendTurn: sendMissionTurn,
+    /** A turn with no origin, or from the browser extension, is a person's: it
+     *  sets aside the form the agent waits on, like a message typed in the chat. */
+    sendTurn: ((mission, body, origin, shown, viewer) => sendMissionTurn(
+      mission, body, origin, shown, viewer,
+      origin === null || isChromeOrigin(origin) ? { kind: 'user', id: viewer?.id ?? null } : undefined,
+    )) satisfies typeof sendMissionTurn,
     /** The live stream of the events a request may see, narrowed to one mission by its `id` parameter. */
     stream: sseHandler,
     backendOf: missionBackend,

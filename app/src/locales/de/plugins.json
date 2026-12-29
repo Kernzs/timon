@@ -472,6 +472,10 @@
         "label": "Docker",
         "description": "Containerstatus pro Projekt und Start/Stopp. Braucht eine Container-Engine."
       },
+      "discord": {
+        "label": "Discord",
+        "description": "Sprich mit einem Agenten in Discord-Direktnachrichten, Kanälen und Threads, mit deinem eigenen Bot oder der Timon-App."
+      },
       "video-factory": {
         "label": "Videofabrik",
         "description": "Rendert Videos aus einem Standbild und einem Prompt."
@@ -524,9 +528,17 @@
         "label": "Host-Terminal",
         "description": "Öffnet das Terminal oder den Dateimanager des Rechners in einem Desktop-Fenster. Braucht eine grafische Sitzung."
       },
+      "slack": {
+        "label": "Slack",
+        "description": "Sprich per Direktnachricht oder in einem Thread mit einem Agenten über deine Slack-App oder die Timon-App."
+      },
       "telegram": {
         "label": "Telegram",
-        "description": "Eingehender Telegram-Kanal: Sprich aus einem Chat mit einem Agenten."
+        "description": "Sprich mit einem Agenten in privaten Chats, Gruppen und Themen, mit deinem eigenen Bot oder der Timon-App."
+      },
+      "whatsapp": {
+        "label": "WhatsApp",
+        "description": "Sprich in WhatsApp mit einem Agenten, über das Relay von Timon."
       },
       "resources-guard": {
         "label": "Ressourcenwächter",
@@ -535,6 +547,10 @@
       "vault": {
         "label": "Vault",
         "description": "Obsidian-Vault: die Graph-Kachel im Cockpit und die Scheibe /brain."
+      },
+      "call": {
+        "label": "Sprachanrufe",
+        "description": "Führt ein gesprochenes Gespräch mit einem Agenten, unabhängig von der Sprach-Engine. GPT-Live benötigt es."
       },
       "gpt-live": {
         "label": "GPT-Live-Stimme",

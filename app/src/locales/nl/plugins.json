@@ -472,6 +472,10 @@
         "label": "Docker",
         "description": "Containerstatus per project en starten/stoppen. Vereist een container-engine."
       },
+      "discord": {
+        "label": "Discord",
+        "description": "Praat met een agent in directe berichten, kanalen en threads van Discord, met je eigen bot of de Timon-app."
+      },
       "video-factory": {
         "label": "Videofabriek",
         "description": "Rendert video's uit een stilstaand beeld en een prompt."
@@ -524,9 +528,17 @@
         "label": "Hostterminal",
         "description": "Opent de terminal of bestandsbeheerder van de machine in een desktopvenster. Vereist een grafische sessie."
       },
+      "slack": {
+        "label": "Slack",
+        "description": "Praat met een agent via privéberichten en threads met je eigen Slack-app of de Timon-app."
+      },
       "telegram": {
         "label": "Telegram",
-        "description": "Inkomend Telegram-kanaal: praat vanuit een chat met een agent."
+        "description": "Praat met een agent in privéchats, groepen en onderwerpen, met je eigen bot of de Timon-app."
+      },
+      "whatsapp": {
+        "label": "WhatsApp",
+        "description": "Praat met een agent vanuit WhatsApp, via de relay van Timon."
       },
       "resources-guard": {
         "label": "Bewaker van middelen",
@@ -535,6 +547,10 @@
       "vault": {
         "label": "Vault",
         "description": "Obsidian-vault: de graaftegel in de cockpit en de schijf /brain."
+      },
+      "call": {
+        "label": "Spraakoproepen",
+        "description": "Houdt een gesproken gesprek met een agent bij, met welke spraakengine dan ook. GPT-Live heeft het nodig."
       },
       "gpt-live": {
         "label": "GPT-Live-stem",

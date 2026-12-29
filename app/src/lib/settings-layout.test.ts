@@ -171,6 +171,15 @@ test('a graft alone keeps a native tab visible', () => {
   assert.deepEqual(tabIds(layout, 'resources'), ['confinement']);
 });
 
+test('a dictation page stays on Voice and scoped plugin tabs keep their slash', () => {
+  const target = parseSettingsParam('interface/voice/acme-cloud');
+  assert.deepEqual(target, { category: 'interface', tab: 'voice', dictationEngine: 'acme-cloud' });
+  assert.equal(formatSettingsParam(target!), 'interface/voice/acme-cloud');
+  assert.equal(resolveSettingsTarget(target!, buildSettingsLayout(input()))?.tab.id, 'voice');
+  assert.deepEqual(parseSettingsParam('interface/voice/a/b'), { category: 'interface', tab: 'voice' });
+  assert.deepEqual(parseSettingsParam('plugins/@scope/name'), { category: 'plugins', tab: '@scope/name' });
+});
+
 test('the Voice pane paints the grafts of settings.voice', () => {
   const layout = buildSettingsLayout(input({ graftedGroups: new Set(['Voice']) }));
   const voice = layout.find((c) => c.id === 'interface')?.tabs.find((tab) => tab.id === 'voice');

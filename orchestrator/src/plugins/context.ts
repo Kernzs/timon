@@ -54,7 +54,9 @@ import { createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypt
 import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { Context } from '@deepseek-ai/cordis';
 import { bus } from '../bus.js';
-import { dbApi, type DbViewer } from '../db.js';
+import { dbApi, withoutAsker, type DbViewer, type MissionRow } from '../db.js';
+import { daemonAudioEngine } from './manifest.js';
+import { voiceFor } from './voice-facade.js';
 import { getHost } from '../host/index.js';
 import { PLUGIN_TOKEN_KEY_FILE, pluginDataDir } from '../paths.js';
 import { openPluginKvValue, readPluginSecret, sealPluginKvValue } from '../secrets/plugins.js';
@@ -74,7 +76,7 @@ import {
 import { isRemoteDialect, type Dialect, type RemoteDialect, type UsageProbeOptions } from '../backends/types.js';
 import type { ProviderPluginContext } from '../backends/provider-plugin-context.js';
 import { providerServicesFor } from './provider-facade.js';
-import { thirdPartyPluginVisible } from '../users/surfaces.js';
+import { releasePackageOpens, thirdPartyPluginVisible } from '../users/surfaces.js';
 import { DICTATION_DAEMON_BODY_LIMIT, registerRouteBodyLimit } from './route-body-limit.js';
 import { registerPluginRouteHandler } from './plugin-route-dispatch.js';
 import { routeErrorHandler } from '../kernel/async-routes.js';
@@ -183,6 +185,7 @@ import {
 import {
   seriesFor, type PluginSeriesFallbackInput, type PluginSeriesRoleInput, type ScopedSeries, type SeriesCallerScope,
 } from './series-facade.js';
+import type { PluginMissionLineageOptions, PluginTaskLineageOptions } from './sdk-contract/lineage.js';
 import {
   worktreesFor, type ScopedWorktrees, type WorktreeCallerScope,
 } from './worktrees-facade.js';
@@ -507,6 +510,7 @@ export type PluginAdminHost = {
  * tests provide doubles.
  */
 export type PluginHost = {
+  voice?: typeof voiceFor;
   realtime?: { publish: typeof publishPluginRealtime };
   /** Optional on legacy/test hosts; capabilities fail explicitly when unavailable. */
   integrations?: { open(pluginId: string, permissions: readonly PluginPermission[], options?: PluginIntegrationSessionOptions): PluginIntegrationSession };
@@ -523,8 +527,8 @@ export type PluginHost = {
   };
   missions: {
     spawn(input: PluginMissionInput & { channel: string; ownerUserId?: string | null; parentMissionId?: string }): Promise<string>;
-    get(id: string, viewer: DbViewer | null): unknown;
-    list(opts: { limit?: number; agents?: string[]; status?: string }, viewer: DbViewer | null): unknown[];
+    get(id: string, viewer: DbViewer | null, transcript: boolean): unknown;
+    list(opts: { limit?: number; agents?: string[]; status?: string }, viewer: DbViewer | null, transcript: boolean): unknown[];
   };
   kanban: {
     create(input: PluginTaskInput, scope: TaskCallerScope): unknown;
@@ -839,6 +843,7 @@ export function createPluginContext(
       unattended: job || pluginCallUnattended(),
       superadmin: !job && viewer?.isSuperadmin === true,
       projects: job && can('kanban:read:project') ? grantedKanbanProjects(id) : [],
+      transcript: can('missions:transcript'),
     };
   };
   const tasks = (permission: PluginPermission): ScopedTasks => {
@@ -868,7 +873,9 @@ export function createPluginContext(
   const missionControl = (permission: PluginPermission): ScopedMissionControl => {
     assert(permission);
     if (!host.missionControl) throw new Error('Mission control host unavailable');
-    return host.missionControl.open({ pluginId: id, viewer: currentPluginViewer(id), transcript: can('missions:transcript') });
+    return host.missionControl.open({
+      pluginId: id, viewer: currentPluginViewer(id), transcript: can('missions:transcript'), projects: taskScope().projects,
+    });
   };
 
   // The account of the REQUEST, reopened per call like the other facades: a job has none.
@@ -1224,6 +1231,7 @@ export function createPluginContext(
     if (!host.integrations) throw new Error('Integration host unavailable');
     return integrationSession ??= host.integrations.open(id, [...granted], {
       listens: spec.manifest.listens ?? [], implements: spec.manifest.implements ?? [], label: spec.manifest.label, trusted: vouched,
+      apiVersion: spec.manifest.apiVersion,
     });
   };
   const integration = (permission: PluginPermission): PluginIntegrationSession => {
@@ -1250,6 +1258,11 @@ export function createPluginContext(
    * session checks: the permissions here are the plugin's, like a connection type's.
    */
   const contracts = userConnections;
+  const voice = () => {
+    assert('voice:engine');
+    if (!host.voice) throw new Error('Voice service unavailable');
+    return host.voice(id, spec.manifest.voice?.engines ?? [], dispose => ctx.effect(() => dispose));
+  };
   const ownConnections = () => {
     const session = userConnections('connections:users:write');
     if (!vouched) {
@@ -1366,6 +1379,11 @@ export function createPluginContext(
     transports: {
       register(definition) { return integration('transports:register').registerTransport(definition); },
     },
+    voice: {
+      ownsCall(request, callId) { return voice().ownsCall(request, callId); },
+      onAnswer(engineId, say) { return voice().onAnswer(engineId, say); },
+      onCallEnded(listener) { return voice().onCallEnded(listener); },
+    },
     contracts: {
       define(definition) { return contracts('contracts:define').defineContract(definition); },
       async implementers(contract, options) { return contracts('contracts:define').contractImplementers(contract, options); },
@@ -1381,6 +1399,9 @@ export function createPluginContext(
       async list() { return integration('connections:read').listConnections(integrationOwner()); },
       async receipts(connectionId, options) { return integration('connections:read').connectionReceipts(integrationOwner(), connectionId, options); },
       async update(connectionId, patch) { return integration('connections:write').updateConnection(integrationOwner(), connectionId, patch); },
+      async status(connectionId) { return integration('connections:read').connectionStatus(integrationOwner(), connectionId); },
+      async access(connectionId) { return integration('connections:read').connectionAccess(integrationOwner(), connectionId); },
+      async remove(connectionId) { integration('connections:write').removeConnection(integrationOwner(), connectionId); },
       async inboundPath(connectionId) {
         const connection = integration('connections:read').getConnection(integrationOwner(), connectionId);
         if (!connection) throw new Error('Connection not found');
@@ -1428,7 +1449,9 @@ export function createPluginContext(
         runPluginRequest(identity, () => {
           // Same curtain as gallery / client.js (M.4): a hidden plugin
           // does not confirm its API exists. 404, not 403.
-          if (!(spec.builtin && prefix !== `${PLUGIN_ROUTE_PREFIX}/${id}`) && !thirdPartyPluginVisible(identity.viewer, id)) {
+          if (!(spec.builtin && prefix !== `${PLUGIN_ROUTE_PREFIX}/${id}`)
+            && !thirdPartyPluginVisible(identity.viewer, id)
+            && !releasePackageOpens(identity.viewer, { id, shipped: spec.builtin === true })) {
             res.status(404).json(apiError('plugin_unknown', 'unknown plugin'));
             return;
           }
@@ -1453,11 +1476,11 @@ export function createPluginContext(
         });
         ctx.effect(() => unregister);
       }
-      // Audio blocks of a daemon dictation engine: the parser must refuse an
+      // Audio blocks of a daemon engine: the parser must refuse an
       // oversized one before reading it, the plugin can only check it after.
       // A caller who may not see the plugin keeps the general limit, so a 413
       // does not confirm a hidden plugin exists (the router answers 404).
-      if (prefix === `${PLUGIN_ROUTE_PREFIX}/${id}` && spec.manifest.dictation?.engines.some((engine) => engine.runtime === 'daemon')) {
+      if (prefix === `${PLUGIN_ROUTE_PREFIX}/${id}` && daemonAudioEngine(spec.manifest)) {
         const unregister = registerRouteBodyLimit(id, (req) => (
           thirdPartyPluginVisible(identityFromRequest(req).viewer, id) ? DICTATION_DAEMON_BODY_LIMIT : undefined
         ));
@@ -1680,11 +1703,11 @@ export function createPluginContext(
       },
       async get(missionId: string): Promise<unknown> {
         assert('missions:read');
-        return host.missions.get(missionId, currentPluginViewer(id));
+        return host.missions.get(missionId, currentPluginViewer(id), can('missions:transcript'));
       },
       async list(opts = {}): Promise<unknown[]> {
         assert('missions:read');
-        return host.missions.list(opts, currentPluginViewer(id));
+        return host.missions.list(opts, currentPluginViewer(id), can('missions:transcript'));
       },
       async send(missionId: string, text: string) { return missionControl('missions:control').send(missionId, text); },
       async kill(missionId: string) { return missionControl('missions:control').kill(missionId); },
@@ -1693,6 +1716,11 @@ export function createPluginContext(
       async search(q: string, filter?: PluginMissionSearchFilter) { return missionControl('missions:transcript').search(q, filter); },
       async stopScope(scope: PluginStopScope) { return missionControl('missions:control').stopScope(scope); },
       async rename(missionId: string, title: string | null) { return missionControl('missions:control').rename(missionId, title); },
+      async lineage(missionId: string, opts?: PluginMissionLineageOptions) {
+        // It carries both sides of the work, so it takes both reads.
+        assert('kanban:read');
+        return missionControl('missions:read').lineage(missionId, opts);
+      },
     },
     traces: {
       async get(traceId: string, opts?: PluginTraceOptions) { return missionControl('missions:read').traces.get(traceId, opts); },
@@ -1714,6 +1742,10 @@ export function createPluginContext(
         return host.kanban.list(filter.status as string | undefined, taskScope()) as PluginTask[];
       },
       async get(taskId: string): Promise<PluginTask | undefined> { return tasks('kanban:read').get(taskId); },
+      async lineage(taskId: string, opts?: PluginTaskLineageOptions) {
+        assert('missions:read');
+        return tasks('kanban:read').lineage(taskId, opts);
+      },
       async ensure(task: PluginTaskInput, links: readonly PluginTaskLinkInput[]) {
         return tasks('kanban:write').ensure(task, links);
       },
@@ -2086,6 +2118,8 @@ export function createPluginContext(
           // The event names a mission: receiving it is reading missions; the
           // transcript kinds carry what was said, which is a power of its own.
           assert(isPluginTranscriptEventKind(kind) ? 'missions:transcript' : 'missions:read');
+          // A job is most often a task: its title and its summary come from the Kanban.
+          if (kind === 'job_settled') assert('kanban:read');
           const missionEvents = host.missionEvents;
           if (!missionEvents) throw new Error('Mission events host unavailable');
           return ctx.effect(() => missionEvents.subscribe(id, kind, handler as PluginMissionEventHandler));
@@ -2453,6 +2487,16 @@ function daemonOutbox(): PluginOutboxHost {
   });
 }
 
+/** The agent's explanation is private both before the return and in the retained outcome. */
+function pluginMissionRow(row: MissionRow, transcript: boolean) {
+  const visible = withoutAsker(row);
+  if (!transcript) {
+    visible.outcome_summary = null;
+    visible.last_outcome_summary = null;
+  }
+  return visible;
+}
+
 /**
  * Real bindings. Heavy modules (`agent.js`, `notifications.js`) are imported
  * on demand: a plugin that never spawns a mission should not pull the
@@ -2460,6 +2504,7 @@ function daemonOutbox(): PluginOutboxHost {
  */
 export function daemonHost(ctx: Context): PluginHost {
   return {
+    voice: voiceFor,
     integrations: { open: openIntegrationSession },
     realtime: { publish: publishPluginRealtime },
     mountRouter(prefix, router, owner) {
@@ -2517,8 +2562,12 @@ export function daemonHost(ctx: Context): PluginHost {
         }
         return missionId;
       },
-      get: (missionId, viewer) => scopedDb(viewer).getMission(missionId),
-      list: (opts, viewer) => scopedDb(viewer).listMissions(opts.limit ?? 50, opts.agents, opts.status),
+      get: (missionId, viewer, transcript) => {
+        const row = scopedDb(viewer).getMission(missionId);
+        return row && pluginMissionRow(row, transcript);
+      },
+      list: (opts, viewer, transcript) => scopedDb(viewer).listMissions(opts.limit ?? 50, opts.agents, opts.status)
+        .map((row) => pluginMissionRow(row, transcript)),
     },
     kanban: {
       create: (input, scope) => tasksFor(scope).create(input),

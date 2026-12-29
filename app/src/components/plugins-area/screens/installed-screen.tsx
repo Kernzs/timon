@@ -2,7 +2,8 @@
 
 /**
  * What this machine has installed, grouped by what it asks of the reader: to
- * check, to update, on, off. The modules of the product have their own screen.
+ * check, to update, on, off. The modules of the product have their own screen,
+ * which the last line leads to.
  */
 import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import Link from 'next/link';
@@ -17,9 +18,10 @@ import { GALLERY_PROVENANCES, GALLERY_TYPES, kindLabel, matchesFilter, type Gall
 import { attentionReason, releaseNoteLine, type PendingUpdate, type UpdateOutcome } from '@/lib/plugin-installed';
 import { removedPluginWords } from '@/lib/plugin-gallery';
 import { searchTerms } from '@/lib/plugin-search';
-import { fold, groupInstalled, matchesName, type InstalledGroup, type PluginView } from '@/lib/plugin-view';
+import { fold, groupInstalled, matchesName, moduleViews, type InstalledGroup, type PluginView } from '@/lib/plugin-view';
 import {
-  CONNECTORS_CONNECTED, installedHref, pluginHref, PLUGINS_HOME, PLUGINS_PRO, SKILLS_HOME, skillsOriginHref, spaceSearchHref,
+  CONNECTORS_CONNECTED, installedHref, pluginHref, PLUGINS_HOME, PLUGINS_MODULES, PLUGINS_PRO, SKILLS_HOME, skillsOriginHref,
+  spaceSearchHref,
 } from '@/lib/plugins-routes';
 import { cn } from '@/lib/utils';
 import { SourceNotice } from '../also-in';
@@ -152,6 +154,22 @@ function SkillGroup({ group, title, count, manage, children }: {
       </header>
       {children}
     </section>
+  );
+}
+
+/** The one way to the modules of the product: there whatever the list holds. */
+function ModulesLink(): ReactElement {
+  const count = moduleViews(usePluginsArea().views).length;
+  return (
+    <p className="m-0 mt-10">
+      <Link
+        href={PLUGINS_MODULES}
+        className="rounded text-[13px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {t('pluginsArea.sidebar.modules')}
+        {count > 0 && <span className="ml-1.5 tabular-nums">{count}</span>}
+      </Link>
+    </p>
   );
 }
 
@@ -333,6 +351,7 @@ export function InstalledScreen(): ReactElement {
           )}
         </SkillGroup>
       )}
+      <ModulesLink />
     </Screen>
   );
 }

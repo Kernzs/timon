@@ -25,6 +25,10 @@
       "source": "official-providers/provider-ollama-cloud"
     },
     {
+      "pkg": "@timon-ai/provider-ollama-local",
+      "source": "official-providers/provider-ollama-local"
+    },
+    {
       "pkg": "@timon-ai/provider-claude",
       "source": "official-providers/provider-claude"
     },
@@ -102,6 +106,11 @@
       "source": "../plugins/todo-outcomes"
     },
     {
+      "pkg": "@timon-ai/plugin-jobs",
+      "source": "../plugins/jobs",
+      "enabledByDefault": false
+    },
+    {
       "pkg": "@timon-ai/plugin-web-push",
       "source": "../plugins/web-push"
     },
@@ -138,8 +147,23 @@
       "source": "../plugins/terminal-native"
     },
     {
+      "pkg": "@timon-ai/plugin-discord",
+      "source": "../plugins/discord",
+      "enabledByDefault": false
+    },
+    {
+      "pkg": "@timon-ai/plugin-slack",
+      "source": "../plugins/slack",
+      "enabledByDefault": false
+    },
+    {
       "pkg": "@timon-ai/plugin-telegram",
       "source": "../plugins/telegram",
+      "enabledByDefault": false
+    },
+    {
+      "pkg": "@timon-ai/plugin-whatsapp",
+      "source": "../plugins/whatsapp",
       "enabledByDefault": false
     },
     {
@@ -149,6 +173,10 @@
     {
       "pkg": "@timon-ai/plugin-vault",
       "source": "../plugins/vault"
+    },
+    {
+      "pkg": "@timon-ai/plugin-call",
+      "source": "../plugins/call"
     },
     {
       "pkg": "@timon-ai/plugin-gpt-live",

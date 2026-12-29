@@ -11,11 +11,11 @@
  * Settings › Interface › Voice dictation paints it under the engine's card
  * (TODO #492). A start without a model is answered with the consent card.
  * The card goes through the product's single toaster rather than the
- * `overlay` slot: a consent ask belongs on top of every surface, not behind
- * an occupant a plugin may or may not have registered there, and the
- * composer's microphone lives in the chat surfaces regardless of which
- * chrome they render. Nothing is registered outside the desktop app — a
- * browser has no model to manage.
+ * `overlay` slot: the composer's microphone works regardless of which chrome
+ * a plugin renders. The toast steps aside when Settings opens, where the model
+ * page has its own controls for the same transfer. Nothing is registered
+ * outside the desktop app — a browser has no model to manage. The settings
+ * dialog itself hides from a viewer without `/settings`.
  */
 import { createElement, lazy, Suspense, type ReactElement } from 'react';
 import { installPackageStyles, scopedToPackage, toast, type ClientContext } from '@timon/system';

@@ -10,10 +10,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { basename, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
-import { officialPackages } from '../../../scripts/official-packages.mjs';
+import { officialPackages, officialPackageSources, packageDirs } from '../../../scripts/official-packages.mjs';
 
 const REPO = resolve(process.cwd(), '..');
 const PLUGINS = join(REPO, 'plugins');
@@ -41,13 +41,9 @@ function missingJsxNames(file: string): string[] {
 }
 
 test('every file that draws imports what the build turns its JSX into', () => {
-  const broken = packages.flatMap((name) => {
-    const src = join(PLUGINS, name, 'src');
-    if (!existsSync(src)) return [];
-    return (readdirSync(src, { recursive: true }) as string[])
-      .filter((file) => file.endsWith('.tsx') && !file.includes('.test.'))
-      .flatMap((file) => missingJsxNames(join(src, file)).map((missing) => `${name}/src/${file}: ${missing}`));
-  });
+  const broken = officialPackageSources().filter((src) => existsSync(src)).flatMap((src) => (readdirSync(src, { recursive: true }) as string[])
+    .filter((file) => file.endsWith('.tsx') && !file.includes('.test.'))
+    .flatMap((file) => missingJsxNames(join(src, file)).map((missing) => `${relative(REPO, join(src, file))}: ${missing}`)));
   assert.deepEqual(broken, [], 'the screen would throw as soon as it is drawn');
 });
 
@@ -70,7 +66,10 @@ for (const name of packages) {
     const { staleOutputs } = await import(pathToFileURL(join(REPO, 'scripts', 'build-package.mjs')).href) as { staleOutputs(dir: string): Promise<string[]> };
     assert.deepEqual(await staleOutputs(dir), [], `run \`node scripts/build-package.mjs plugins/${name}\` and commit lib/`);
   });
+}
 
+for (const dir of packageDirs()) {
+  const name = basename(dir);
   if (existsSync(join(dir, 'locales'))) {
     test(`${name}: every language of the app, with the keys of English`, () => {
       const tags = readdirSync(join(REPO, 'app', 'src', 'locales')).filter((tag) => existsSync(join(REPO, 'app', 'src', 'locales', tag, 'meta.json')));

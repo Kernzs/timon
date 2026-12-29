@@ -170,6 +170,15 @@
     }
   },
   "pluginsPage": {
+    "calls": {
+      "audio": "call audio and replies",
+      "history": "call audio, replies and recent messages",
+      "text": "reply text",
+      "window": "this window only",
+      "machine": "active machine",
+      "route": "{engine} · {data} → {destination}",
+      "rtc": "{line} · WebRTC ({service})"
+    },
     "kind": {
       "widget": "Widget",
       "page": "Page",
@@ -181,6 +190,8 @@
       "behavior": "Backend",
       "provider": "Provider",
       "dictation": "Dictation",
+      "voice": "Voice calls",
+      "speech": "Text to speech",
       "bundle": "Bundle",
       "team": "Team"
     },
@@ -230,6 +241,10 @@
         "label": "Docker",
         "description": "Per-project container status and start/stop. Needs a container engine."
       },
+      "discord": {
+        "label": "Discord",
+        "description": "Talk to an agent in Discord direct messages, channels and threads, with your own bot or the Timon app."
+      },
       "video-factory": {
         "label": "Video factory",
         "description": "Renders videos from a still and a prompt."
@@ -262,9 +277,17 @@
         "label": "Host terminal",
         "description": "Opens a terminal or the file manager on this machine."
       },
+      "slack": {
+        "label": "Slack",
+        "description": "Talk to an agent in direct messages and channel threads with your own Slack app or the Timon app."
+      },
       "telegram": {
         "label": "Telegram",
-        "description": "Talk to an agent from Telegram."
+        "description": "Talk to an agent in private chats, groups and topics, with your own bot or the Timon app."
+      },
+      "whatsapp": {
+        "label": "WhatsApp",
+        "description": "Talk to an agent from WhatsApp, through Timon's relay."
       },
       "resources-guard": {
         "label": "Resource guard",
@@ -293,6 +316,10 @@
       "vault": {
         "label": "Vault",
         "description": "Shows your Obsidian notes as a graph."
+      },
+      "call": {
+        "label": "Voice calls",
+        "description": "Keeps a spoken conversation with an agent, whichever voice engine carries it. GPT-Live needs it."
       },
       "gpt-live": {
         "label": "GPT-Live voice",
@@ -738,6 +765,9 @@
         "chat": "Add media or commands to the chat",
         "onboarding": "Read your onboarding answers",
         "dictation": "Provide a dictation engine",
+        "voiceEngine": "Hear your voice and speak during calls",
+        "speechEngine": "Read replies aloud",
+        "callBubble": "Show the call bubble and read recent turns",
         "forge": "Read or propose changes on code forges",
         "google": "Use your Google connection"
       },

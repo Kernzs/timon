@@ -194,9 +194,16 @@ its own in the project's panel, placed after the product section it
 names; it throws on any other slot. An older host ignores it and paints
 the row under "Integrations".
 
+In `call.bubble`, `bubble` (API 40) says whether the component wants a
+window outside the call's conversation; it throws on any other slot.
+
 ##### Parameters
 
 ###### options
+
+###### bubble?
+
+[`CallBubbleOptions`](CallBubbleOptions.md)
 
 ###### children?
 
@@ -226,9 +233,17 @@ the row under "Integrations".
 
 `string`
 
+###### speech?
+
+[`SpeechEngine`](SpeechEngine.md)
+
 ###### view?
 
 [`AgentsViewOptions`](AgentsViewOptions.md)
+
+###### voice?
+
+[`VoiceEngine`](VoiceEngine.md)
 
 ###### widget?
 

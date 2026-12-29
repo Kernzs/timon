@@ -170,6 +170,15 @@
     }
   },
   "pluginsPage": {
+    "calls": {
+      "audio": "audio et réponses",
+      "history": "audio, réponses et messages récents",
+      "text": "texte des réponses",
+      "window": "cette fenêtre uniquement",
+      "machine": "machine active",
+      "route": "{engine} · {data} → {destination}",
+      "rtc": "{line} · WebRTC ({service})"
+    },
     "kind": {
       "widget": "Widget",
       "page": "Page",
@@ -181,6 +190,8 @@
       "behavior": "Backend",
       "provider": "Fournisseur",
       "dictation": "Dictée",
+      "voice": "Appels vocaux",
+      "speech": "Synthèse vocale",
       "bundle": "Bundle",
       "team": "Équipe"
     },
@@ -230,6 +241,10 @@
         "label": "Docker",
         "description": "L'état des conteneurs par projet, et leur marche/arrêt. Demande un moteur de conteneurs."
       },
+      "discord": {
+        "label": "Discord",
+        "description": "Parlez à un agent en message privé, dans un salon ou un fil Discord, avec votre propre bot ou l’application Timon."
+      },
       "video-factory": {
         "label": "Usine vidéo",
         "description": "Rend une vidéo à partir d'une image et d'un prompt."
@@ -262,9 +277,17 @@
         "label": "Terminal hôte",
         "description": "Ouvre un terminal ou le gestionnaire de fichiers de cette machine."
       },
+      "slack": {
+        "label": "Slack",
+        "description": "Parlez à un agent en message privé ou dans un fil avec votre application Slack ou celle de Timon."
+      },
       "telegram": {
         "label": "Telegram",
-        "description": "Parlez à un agent depuis Telegram."
+        "description": "Parlez à un agent en message privé, dans un groupe ou un sujet, avec votre propre bot ou l’application Timon."
+      },
+      "whatsapp": {
+        "label": "WhatsApp",
+        "description": "Parlez à un agent depuis WhatsApp, par le relais de Timon."
       },
       "resources-guard": {
         "label": "Garde-fous ressources",
@@ -293,6 +316,10 @@
       "vault": {
         "label": "Vault",
         "description": "Affiche vos notes Obsidian sous forme de graphe."
+      },
+      "call": {
+        "label": "Appels vocaux",
+        "description": "Tient une conversation à voix haute avec un agent, quel que soit le moteur vocal. GPT-Live en a besoin."
       },
       "gpt-live": {
         "label": "Voix GPT-Live",
@@ -738,6 +765,9 @@
         "chat": "Ajouter des médias ou des commandes au chat",
         "onboarding": "Lire vos réponses d'accueil",
         "dictation": "Fournir un moteur de dictée",
+        "voiceEngine": "Écouter votre voix et parler pendant les appels",
+        "speechEngine": "Lire les réponses à voix haute",
+        "callBubble": "Afficher la bulle d’appel et lire les échanges récents",
         "forge": "Lire ou proposer des changements sur des forges de code",
         "google": "Utiliser votre connexion Google"
       },

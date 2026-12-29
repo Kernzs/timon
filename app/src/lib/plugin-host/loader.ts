@@ -7,6 +7,10 @@ import { fetchCapabilities } from '@/lib/capabilities';
 import { sharedGet } from '@/lib/shared-read';
 import { sseOn } from '@/lib/sse-stream';
 import type { UsageEntry } from './usage-types';
+import type { CallBubbleOptions, VoiceEngine, SpeechEngine } from '../voice/contract';
+import { recordCallDeclarations } from '../voice/destination';
+import { callIsLive } from '../voice/lease';
+import { requestNavigation } from '@/lib/navigate-proposals';
 import type { DictationEngine } from '@/lib/dictation/contract';
 import { recordDictationDeclarations } from '@/lib/dictation/destination';
 import type { MascotPart } from '@/lib/mascot/parts-contract';
@@ -33,6 +37,8 @@ export type PublicPlugin = {
   label?: string | null;
   /** `kind: dictation` only: where each engine sends the voice (`lib/dictation/destination.ts`). */
   dictation?: unknown;
+  voice?: unknown;
+  speech?: unknown;
   /** A mascot pack's parts, by look field (`timon.mascot`): what its drawings are admitted against. */
   mascot?: unknown;
   /**
@@ -207,6 +213,13 @@ async function readChromePrefs(response: Response | null): Promise<ChromePrefs> 
   }
 }
 
+/** A full load, except during a call: it would hang up, so the app's router goes there. */
+function goTo(href: string): void {
+  const to = callIsLive() ? new URL(href, window.location.href) : null;
+  if (to && to.origin === window.location.origin) requestNavigation(`${to.pathname}${to.search}${to.hash}`);
+  else window.location.assign(href);
+}
+
 export function clientContext(id: string, declaredSlots: readonly string[], subscribeSse: typeof sseOn = sseOn, permissions: readonly string[] = [], mayOccupyRoot = false, official = false) {
   // What the browser checks on its own (`browser:control`), for this load only.
   const effects: Array<() => void> = [grantClientPermissions(id, permissions)];
@@ -231,6 +244,10 @@ export function clientContext(id: string, declaredSlots: readonly string[], subs
           view?: AgentsViewOptions;
           /** API 14: read for `dictation.engine` only, refused without `dictation:engine`. */
           dictation?: DictationEngine;
+          voice?: VoiceEngine;
+          speech?: SpeechEngine;
+          /** API 40: read for `call.bubble` only. */
+          bubble?: CallBubbleOptions;
           /** API 15: read for `mascot.parts` only, a part the manifest declares (`timon.mascot`). */
           mascotPart?: MascotPart;
           /** API 37: read for `project.settings` only, the panel section the row goes in. */
@@ -312,7 +329,7 @@ export function clientContext(id: string, declaredSlots: readonly string[], subs
       remove: (noticeId: string): void => { removeNotice(id, noticeId); },
     },
     theme: { current: () => document.documentElement.classList.contains('dark') ? 'dark' : 'light' },
-    navigate: (href: string) => { window.location.assign(href); },
+    navigate: (href: string) => { goTo(href); },
     effect,
     dispose: () => { for (const dispose of effects.splice(0).reverse()) { try { dispose(); } catch { /* plugin isolated */ } } },
   };
@@ -359,6 +376,7 @@ async function syncClientPluginPass(epoch: number): Promise<void> {
   // Before any browser half mounts: an engine registers knowing where its
   // plugin says the voice goes, or finds no destination and stays unused.
   recordDictationDeclarations(plugins);
+  recordCallDeclarations(plugins);
   // Same for a mascot pack: its drawings are admitted against its manifest.
   recordMascotDeclarations(plugins);
   // Read fresh, and only when a half asks for the whole interface: when the

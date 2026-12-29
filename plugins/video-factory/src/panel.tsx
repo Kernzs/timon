@@ -113,7 +113,7 @@ function JobRow({ job, tick }: { job: VfJob; tick: number }) {
         <span>{stepLabel}</span>
         {job.eta_ms !== null && !job.stale && <span>{t('panel.remaining', { duration: formatDuration(job.eta_ms) })}</span>}
         {job.stale && (
-          <span className="text-amber-400/90">
+          <span className="text-warning">
             {t('panel.stalledFor', { duration: formatDuration(Math.max(0, tick - job.updated_at)) })}
           </span>
         )}

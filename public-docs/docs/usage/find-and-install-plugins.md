@@ -9,11 +9,11 @@ The catalog is the **Plugin catalog** plugin (`@timon/marketplace`), on by defau
 
 ## Discover plugins
 
-Open **Marketplace**: it starts on **Discover**. The area holds plugins, MCP connectors (see [Official connectors](connectors.md)) and skills, what your agents know how to do (see [Agents](agents.md)). The **types** at the top filter what you see: **All**, **Applications**, **MCP connectors**, **Skills**, **AI providers** and **Appearance**, each with its count. The side column has one search, then **Discover**, **Installed**, and **What for**: the subjects that hold something, such as **Communication**, **Development** or **Payments**, plugins and MCP connectors together. A type and a subject combine, except **Skills**, which says no subject. You see only what your account may open. On a narrow window the column becomes a band at the top. Press `/` to start a search.
+Open **Marketplace**: it starts on **Discover**. The area holds plugins, MCP connectors (see [Official connectors](connectors.md)) and skills, what your agents know how to do (see [Agents](agents.md)). The **types** at the top filter what you see: **All**, **Applications**, **MCP connectors**, **Skills**, **AI providers** and **Appearance**, each with its count. The side column has one search, then **Discover**, **Installed**, and **What for**: the subjects that hold something, such as **Communication**, **Development** or **Finance**, plugins and MCP connectors together. A type and a subject combine, except **Skills**, which says no subject. You see only what your account may open. On a narrow window the column becomes a band at the top. Press `/` to start a search.
 
 **Discover** opens on a mosaic of large cards:
 
-- two plugins put forward, the ones the catalog designates, else **Timon Mail** and **Growth Studio**. **View plugin** opens its page, where you install it or open it; a plugin that is neither installed nor listed says **Coming soon**. While the catalog cannot be read, a plugin you do not have says instead that the catalog is not available for now;
+- two plugins put forward, the ones the catalog designates, else **Timon Mail** and **Growth Studio**, each under its logo with a capture of its screen. **View plugin** opens its page, where you install it or open it; a plugin that is neither installed nor listed says **Coming soon**. While the catalog cannot be read, a plugin you do not have says instead that the catalog is not available for now;
 - **Connect your tools**, **Your AI subscriptions**, **Teach them your trade** and **Talk instead of typing**, which lead to the connectors, the AI providers, the skills and the voice plugins. A card shows only when your account may open where it leads and there is something there;
 - up to four categories of plugins, with how many each holds.
 
@@ -46,7 +46,7 @@ Timon keeps a copy of the catalog on this computer. Offline, or when the catalog
 
 Click a card or a row to open the plugin's page. Every plugin has one, whether it comes from the catalog, is installed, or both.
 
-At the top: its name, its publisher, its trust level, how many times it was installed when the catalog says it, one main action (**Install**, **Update to** a newer version, or **Open** for a plugin with a page of its own) and, once installed, its switch. A warning says when nobody at Timon reviewed the code, when a signature is missing, when the plugin was revoked or needs a newer Timon, and when the page is a copy kept from before the catalog became unreachable.
+At the top: its name, its publisher, its trust level, how many times it was installed when the catalog says it, and one main action (**Install**, **Update to** a newer version, **Open** for a plugin with a page of its own, else **Settings** when it has some). Once the plugin is installed, **⋯** beside it holds **Turn off** and **Uninstall**. A plugin turned off says **Turned off** beside its name and offers **Turn on**. A warning says when nobody at Timon reviewed the code, when a signature is missing, when the plugin was revoked or needs a newer Timon, and when the page is a copy kept from before the catalog became unreachable.
 
 Below, up to four tabs, each with its own address:
 

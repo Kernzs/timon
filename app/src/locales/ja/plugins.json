@@ -472,6 +472,10 @@
         "label": "Docker",
         "description": "プロジェクトごとのコンテナの状態と起動/停止。コンテナエンジンが必要です。"
       },
+      "discord": {
+        "label": "Discord",
+        "description": "自分のボットまたは Timon アプリを使って、Discord のダイレクトメッセージ、チャンネル、スレッドでエージェントと話せます。"
+      },
       "video-factory": {
         "label": "動画ファクトリー",
         "description": "静止画とプロンプトから動画をレンダリングします。"
@@ -524,9 +528,17 @@
         "label": "ホストのターミナル",
         "description": "マシンのターミナルまたはファイルマネージャーをデスクトップのウィンドウで開きます。グラフィカルなセッションが必要です。"
       },
+      "slack": {
+        "label": "Slack",
+        "description": "自分の Slack アプリまたは Timon アプリで、ダイレクトメッセージやスレッドからエージェントに話しかけます。"
+      },
       "telegram": {
         "label": "Telegram",
-        "description": "Telegram の受信チャネル: チャットからエージェントと話します。"
+        "description": "自分のボットまたは Timon アプリを使って、個人チャット、グループ、トピックでエージェントと話せます。"
+      },
+      "whatsapp": {
+        "label": "WhatsApp",
+        "description": "Timon のリレー経由で、WhatsApp からエージェントと会話できます。"
       },
       "resources-guard": {
         "label": "リソースガード",
@@ -535,6 +547,10 @@
       "vault": {
         "label": "ボールト",
         "description": "Obsidian のボールト: コックピットのグラフタイルと /brain のディスク。"
+      },
+      "call": {
+        "label": "音声通話",
+        "description": "どの音声エンジンでも、エージェントとの音声会話を管理します。GPT-Live に必要です。"
       },
       "gpt-live": {
         "label": "GPT-Live 音声",

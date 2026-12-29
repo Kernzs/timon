@@ -86,7 +86,8 @@ export type {
 export type { TodoFormValue } from '@/lib/kanban/todo-form-context';
 export { handOffIdea } from '@/lib/kanban/todo-handoff';
 export { canMarkMerged } from '@/lib/mark-merged';
-export { requestNavigation } from '@/lib/navigate-proposals';
+export { navLabelOf } from '@/lib/nav-labels';
+export { openProposedPage, requestNavigation } from '@/lib/navigate-proposals';
 export { subscribeMissionsPermissionChanges } from '@/lib/pending-permission-events';
 export { missionActivity } from '@/lib/mission-activity';
 export { startSecondaryPoll } from '@/lib/secondary-poll';

@@ -142,6 +142,10 @@
         "label": "Docker",
         "description": "按项目查看容器状态、启动或停止容器。需要容器引擎。"
       },
+      "discord": {
+        "label": "Discord",
+        "description": "使用你自己的机器人或 Timon 应用，在 Discord 私信、频道和子区中与智能体对话。"
+      },
       "video-factory": {
         "label": "视频工厂",
         "description": "根据静态图片和提示词生成视频。"
@@ -194,9 +198,17 @@
         "label": "主机终端",
         "description": "在桌面窗口中打开设备的终端或文件管理器。需要图形会话。"
       },
+      "slack": {
+        "label": "Slack",
+        "description": "使用自己的 Slack 应用或 Timon 应用，通过私信和消息串与智能体对话。"
+      },
       "telegram": {
         "label": "Telegram",
-        "description": "接收来自 Telegram 的消息，让你在聊天中与智能体对话。"
+        "description": "使用你自己的机器人或 Timon 应用，在私聊、群组和话题中与智能体对话。"
+      },
+      "whatsapp": {
+        "label": "WhatsApp",
+        "description": "通过 Timon 中继，在 WhatsApp 中与智能体对话。"
       },
       "resources-guard": {
         "label": "资源守卫",
@@ -205,6 +217,10 @@
       "vault": {
         "label": "知识库",
         "description": "Obsidian 知识库：在控制台中显示关系图，并提供 /brain 圆盘入口。"
+      },
+      "call": {
+        "label": "语音通话",
+        "description": "无论使用哪种语音引擎，都由它维持与智能体的语音对话。GPT-Live 需要它。"
       },
       "gpt-live": {
         "label": "GPT-Live 语音",

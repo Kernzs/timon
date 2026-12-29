@@ -629,7 +629,7 @@ export function NativeBrowserView({ agent, visible, available, capabilityError, 
       <div className="relative flex min-w-0 flex-1">
         {showLanes && <button type="button" className={cn('absolute inset-y-0 left-0.5 my-auto flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground', (drawer === 'lanes' || watchingLane) && 'text-foreground')} aria-label={watchingLane ? t('native.lanes.watching', { agent: watched ? laneLabel(watched) : t('native.lanes.agent') }) : t('native.lanes.choose')} title={watchingLane ? t('native.lanes.watching', { agent: watched ? laneLabel(watched) : t('native.lanes.agent') }) : t('native.lanes.choose')} aria-haspopup="dialog" aria-expanded={drawer === 'lanes'} onClick={() => setDrawer(drawer === 'lanes' ? null : 'lanes')}>
           {watchingLane ? <Bot className="size-3.5" /> : <Layers className="size-3.5" />}
-          {sharedSites.length > 0 && <span aria-hidden className="absolute right-0.5 top-0.5 size-1.5 rounded-full bg-amber-500" />}
+          {sharedSites.length > 0 && <span aria-hidden className="absolute right-0.5 top-0.5 size-1.5 rounded-full bg-warning" />}
         </button>}
         <input className={cn(field, 'h-7 w-full', showLanes && 'pl-8')} disabled={!status?.running || !controlled} value={url} onChange={(event) => setUrl(event.target.value)} aria-label={t('native.address')} placeholder="https://" /* i18n-exempt: URL scheme */ autoCapitalize="none" autoCorrect="off" spellCheck={false} />
       </div>

@@ -16,6 +16,7 @@
  */
 import type { SettingsPluginOrigin } from './settings-plugin-categories';
 import type { ProviderAccess } from './provider-access';
+import { ENGINE_ID_RE } from './audio/declaration';
 
 export type SettingsCategoryId =
   | 'instructions'
@@ -192,10 +193,12 @@ const KEY_PLACEMENT: Readonly<Record<string, Placement>> = {
   TIMON_MISSION_MEM_MAX_GB: { category: 'resources', tab: 'confinement' },
   TIMON_RESOURCE_WATCH_MS: { category: 'resources', tab: 'confinement' },
   TIMON_ORCH_URL: { category: 'network', tab: 'urls' },
+  // Turned on from its card in the MCP connectors, which says what it opens.
+  TIMON_REMOTE_MCP: { category: 'network', tab: 'urls' },
   TIMON_PUBLIC_API_URL: { category: 'network', tab: 'urls' },
   TIMON_PUBLIC_APP_URL: { category: 'network', tab: 'urls' },
   TIMON_ALLOW_HTTP: { category: 'network', tab: 'urls' },
-  // Painted by the Voice pane itself (GptLiveSettings).
+  // Painted with the voice calls, in the Voice pane.
   TIMON_GPT_LIVE_ENABLED: { category: 'interface', tab: 'voice' },
   TIMON_GPT_LIVE_PACE: { category: 'interface', tab: 'voice' },
   // Owned by routines / agents (hidden with them) but filed with the safety
@@ -415,7 +418,7 @@ export function buildSettingsLayout(input: SettingsLayoutInput): SettingsCategor
   return categories;
 }
 
-export type SettingsTarget = { category: SettingsCategoryId; tab: string | null };
+export type SettingsTarget = { category: SettingsCategoryId; tab: string | null; dictationEngine?: string };
 
 function isCategory(value: string): value is SettingsCategoryId {
   return (SETTINGS_CATEGORY_IDS as readonly string[]).includes(value);
@@ -433,7 +436,7 @@ const MOVED_PARAMS: Readonly<Record<string, SettingsTarget>> = {
 
 /**
  * `?settings=<category>[/<tab>]`. A plugin tab id carries its own `/`
- * (`@scope/name`), so only the first `/` separates the two.
+ * (`@scope/name`), so only Voice interprets a third segment as an engine page.
  */
 export function parseSettingsParam(raw: string | null): SettingsTarget | null {
   if (raw === null) return null;
@@ -443,6 +446,10 @@ export function parseSettingsParam(raw: string | null): SettingsTarget | null {
   const category = cut === -1 ? raw : raw.slice(0, cut);
   const tab = cut === -1 ? null : raw.slice(cut + 1) || null;
   if (!isCategory(category)) return { category: 'interface', tab: null };
+  if (category === 'interface' && tab?.startsWith('voice/')) {
+    const id = tab.slice('voice/'.length);
+    return ENGINE_ID_RE.test(id) ? { category, tab: 'voice', dictationEngine: id } : { category, tab: 'voice' };
+  }
   return { category, tab };
 }
 
@@ -458,6 +465,9 @@ export function parseSettingsAccountView(raw: string | null): SettingsAccountVie
 }
 
 export function formatSettingsParam(target: SettingsTarget): string {
+  if (target.category === 'interface' && target.tab === 'voice' && target.dictationEngine && ENGINE_ID_RE.test(target.dictationEngine)) {
+    return `interface/voice/${target.dictationEngine}`;
+  }
   return target.tab ? `${target.category}/${target.tab}` : target.category;
 }
 

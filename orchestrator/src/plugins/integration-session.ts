@@ -15,7 +15,7 @@ import { freeAccountAllowed } from '../users/free-access.js';
 import { SIGNED_ONLY_PLUGIN_PERMISSIONS, type PluginPermission } from './manifest.js';
 import type {
   PluginBusinessEvent, PluginBusinessEventHandler, PluginJsonValue, PluginReceivedBusinessEvent, PluginBusinessEventDefinition, PluginBusinessEventInput, PluginConnectionInput, PluginConnectionPatch, PluginConnectionTypeDefinition, PluginUserConnection,
-  PluginConnectionReceipts, PluginConnections, PluginContractDefinition, PluginContractHandler, PluginContractImplementer, PluginMessagingConnection, PluginTransportDefinition, PluginWorkflowExecutorDefinition, PluginWorkflowTriggerDefinition,
+  PluginConnectionAccess, PluginConnectionReceipts, PluginConnectionStatus, PluginConnections, PluginContractDefinition, PluginContractHandler, PluginContractImplementer, PluginMessagingConnection, PluginTransportDefinition, PluginWorkflowExecutorDefinition, PluginWorkflowTriggerDefinition,
 } from './integration-types.js';
 
 /** Internal binding owned by one plugin load; never returned to the plugin. */
@@ -32,6 +32,9 @@ export type PluginIntegrationSession = Pick<PluginConnections, 'createOwn' | 'up
   listConnections(owner: string): PluginMessagingConnection[];
   connectionReceipts(owner: string, id: string, options: unknown): PluginConnectionReceipts;
   updateConnection(owner: string, id: string, patch: PluginConnectionPatch): Promise<PluginMessagingConnection>;
+  connectionStatus(owner: string, id: string): PluginConnectionStatus;
+  connectionAccess(owner: string, id: string): PluginConnectionAccess;
+  removeConnection(owner: string, id: string): void;
   registerConnectionType(definition: PluginConnectionTypeDefinition): () => void;
   listUserConnections(owner: string): PluginUserConnection[];
   userConnectionSecret(owner: string, id: string, name: string): string | undefined;
@@ -81,6 +84,8 @@ function eventOwnerIdentity(pluginId: string, owner: string, namedOwner?: true):
 export type PluginIntegrationSessionOptions = {
   /** Full event names the manifest lists in `listens`. */
   listens?: readonly string[];
+  /** The contract the manifest was written for. */
+  apiVersion?: number;
   /** Full contract names the manifest lists in `implements`. */
   implements?: readonly string[];
   /** The plugin's display name, from its manifest. */
@@ -88,6 +93,32 @@ export type PluginIntegrationSessionOptions = {
   /** Signed, shipped with Timon, or admitted by `developer.unsignedPlugins`. Absent, `SIGNED_ONLY_PLUGIN_PERMISSIONS` stay closed. */
   trusted?: boolean;
 };
+
+/** First contract that reads more than three fields in what `receive` returns. */
+const LISTENING_API_VERSION = 40;
+/**
+ * A transport written before may carry members, or return fields, of its own
+ * under names that mean something since: they stay ignored, as they were.
+ */
+function withLegacyReceive(definition: PluginTransportDefinition): PluginTransportDefinition {
+  const receive = definition?.receive;
+  if (typeof receive !== 'function') {
+    if (typeof definition?.listen !== 'function') return definition;
+    throw new PluginIntegrationError('invalid', `A transport that listens needs \`apiVersion: ${LISTENING_API_VERSION}\``);
+  }
+  return {
+    name: definition.name, version: definition.version, configSchema: definition.configSchema, timeoutMs: definition.timeoutMs,
+    send: typeof definition.send === 'function' ? definition.send.bind(definition) : definition.send,
+    async receive(context, request) {
+      const message = await receive.call(definition, context, request);
+      if (!message || typeof message !== 'object') return message;
+      // Same prototype, same descriptors: the strict check that follows still sees what the plugin made.
+      const { conversationKey: _key, sender: _sender, place: _place, attachments: _files, ...kept } =
+        Object.getOwnPropertyDescriptors(message) as PropertyDescriptorMap;
+      return Object.create(Object.getPrototypeOf(message) as object | null, kept) as typeof message;
+    },
+  };
+}
 
 export function openIntegrationSession(
   pluginId: string, permissions: readonly PluginPermission[], options: PluginIntegrationSessionOptions = {},
@@ -179,7 +210,14 @@ export function openIntegrationSession(
     },
     registerTrigger(definition) { assert('workflows:triggers:register'); return scope.register(integrationRegistries.triggers, definition).dispose; },
     registerExecutor(definition) { assert('workflows:executors:register'); return scope.register(integrationRegistries.executors, definition).dispose; },
-    registerTransport(definition) { assert('transports:register'); return scope.register(integrationRegistries.transports, definition).dispose; },
+    registerTransport(definition) {
+      assert('transports:register');
+      const legacy = (options.apiVersion ?? LISTENING_API_VERSION) < LISTENING_API_VERSION;
+      return scope.register(integrationRegistries.transports, legacy ? withLegacyReceive(definition) : definition).dispose;
+    },
+    connectionStatus(owner, id) { assert('connections:read'); return integrationService().status(pluginId, owner, id); },
+    connectionAccess(owner, id) { assert('connections:read'); return integrationService().access(pluginId, owner, id); },
+    removeConnection(owner, id) { assert('connections:write'); integrationService().remove(pluginId, owner, id); },
     async createConnection(owner, input) { assert('connections:write'); return integrationService().create(pluginId, owner, input); },
     getConnection(owner, id) { assert('connections:read'); return integrationService().get(pluginId, owner, id); },
     listConnections(owner) { assert('connections:read'); return integrationService().list(pluginId, owner); },

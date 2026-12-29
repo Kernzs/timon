@@ -149,7 +149,7 @@ export function ReportingLine({ agent, roster, poles, projects = [], onChanged }
           </DropdownMenu>
         </div>
         {state.outside && (
-          <div role="note" data-reporting-line-outside className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md bg-amber-500/10 px-2.5 py-2 text-[12px] text-amber-900 dark:text-amber-200">
+          <div role="note" data-reporting-line-outside className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md bg-warning/10 px-2.5 py-2 text-[12px] text-warning">
             <TriangleAlert className="size-3.5 shrink-0" aria-hidden />
             <span className="min-w-0 flex-1">{t('orchestration.reportsTo.outside', { name: labelOf(state.outside) })}</span>
             <Button type="button" size="sm" variant="ghost" className="h-7" disabled={busy} data-reporting-line-reset onClick={() => void pick(null)}>

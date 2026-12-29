@@ -110,7 +110,7 @@ export function Schematic({ node, grow, added, titleOf }: {
     <div
       className={cn(
         'flex min-h-0 min-w-0 flex-col gap-0.5 overflow-hidden rounded-md px-1.5 py-1 text-[10.5px] leading-tight',
-        fresh ? 'bg-primary/15 text-foreground ring-1 ring-primary/40' : 'bg-muted/70 text-muted-foreground',
+        fresh ? 'bg-primary/25 text-foreground' : 'bg-muted/70 text-muted-foreground',
       )}
       style={style}
       data-island-preview={fresh ? 'new' : 'kept'}

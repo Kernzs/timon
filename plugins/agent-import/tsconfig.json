@@ -16,8 +16,6 @@
     "baseUrl": ".",
     "paths": {
       "@timon-ai/sdk": ["../../packages/sdk/src/index.ts"],
-      "zod/mini": ["../../orchestrator/node_modules/zod/mini"],
-      "js-yaml": ["../../orchestrator/node_modules/js-yaml"],
       "react": ["../../app/node_modules/@types/react"],
       "react/jsx-runtime": ["../../app/node_modules/@types/react/jsx-runtime"]
     }

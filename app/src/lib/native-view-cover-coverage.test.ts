@@ -33,6 +33,7 @@ const COVERS = /\bNativeViewCover\b|\bcoverNativeViews\(/;
 
 /** Portals that float nothing interactive above the islands. */
 const PORTAL_EXEMPT: Record<string, string> = {
+  'components/call/call-guard.tsx': 'part of the call frame, whose host covers the view while it is over one',
   'app/agents/agents-client.tsx': 'mascots and bar slots portalled into elements of the page, in place',
   'components/agent-editor/agent-menu.tsx': 'portals an empty trigger anchor; the menu is the ui/ wrapper',
   'plugins/bots/src/bots-rail.tsx': 'portals an empty trigger anchor; the menu is the ui/ wrapper',

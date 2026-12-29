@@ -20,6 +20,7 @@ function useTimon(api) {
 var timon;
 var init_timon = __esm({
   "src/timon.ts"() {
+    "use strict";
   }
 });
 
@@ -126,6 +127,7 @@ function registerApprovalRoutes(app) {
 var z, Params, ApproveBody, RequestChangesBody;
 var init_approval_routes = __esm({
   "src/approval-routes.ts"() {
+    "use strict";
     init_timon();
     ({ z } = timon.kit);
     Params = z.object({ id: z.uuid() });
@@ -220,6 +222,7 @@ function registerHumanStepRoutes(app) {
 var z2, Params2, CloseBody, WHAT;
 var init_human_step_routes = __esm({
   "src/human-step-routes.ts"() {
+    "use strict";
     init_approval_routes();
     init_timon();
     ({ z: z2 } = timon.kit);
@@ -245,6 +248,7 @@ function parsePipelineRunBody(raw) {
 var z3, names, PIPELINE_STEP_FIELDS, PipelineDefinitionSchema, PIPELINE_FIELDS, PipelineCreateSchema, PipelineUpdateSchema, PIPELINE_RUN_FIELDS, PipelineRunSchema;
 var init_pipeline_body = __esm({
   "src/pipeline-body.ts"() {
+    "use strict";
     init_timon();
     ({ z: z3 } = timon.kit);
     names = z3.array(z3.string().max(512)).max(256);
@@ -452,7 +456,7 @@ function rejectCappedRequeue(req, res, task) {
   const hold = timon.kanban.chainCapHold(task);
   if (!hold) return false;
   timon.identity.auditRequest(req, "task.requeue_refused", task.id);
-  const reason = hold.rootId === task.id ? hold.reason : `Chain root ${hold.rootId} reached the review cap: no round of this chain can be queued. ${timon.kanban.CAP_WAY_OUT}`;
+  const reason = hold.rootId === task.id ? hold.reason : `Chain root ${hold.rootId} reached the review cap: no round of this chain can be queued. ${hold.wayOut}`;
   res.status(409).json(timon.kit.apiError("verification_cap_held", `task refused: ${reason}`));
   return true;
 }
@@ -1259,13 +1263,62 @@ ${comment}` : note;
       });
     }
     timon.kanban.db.updateTaskStatus(task.id, "PENDING");
+    timon.kanban.db.recordManualRetry(task.id);
     if (retrier === null) timon.kanban.db.resetTaskRequeues(task.id);
     timon.identity.auditRequest(req, "task.retry", `${task.id}${reassigned ? ` agent:${agent}` : ""}${body.backend_override ? ` backend:${body.backend_override}` : ""}`);
     res.json({ task: scope.getTask(task.id) });
   });
+  app.post("/api/tasks/:id/continue", (req, res) => {
+    if (!timon.identity.requireAuth(req, res)) return;
+    if (timon.identity.rejectIfDenied(req, res, "kanban:write")) return;
+    const params = z4.object({ id: z4.string().min(1).max(255).regex(/^[A-Za-z0-9_-]+$/) }).safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json(timon.kit.apiError("task_invalid", "Invalid task identifier."));
+      return;
+    }
+    const parsed = timon.kanban.parseTaskContinueBody(req.body ?? {});
+    if (!parsed.ok) {
+      res.status(400).json(timon.kit.apiError("task_body_invalid", parsed.error, { detail: parsed.error }));
+      return;
+    }
+    const scope = timon.kanban.scopedDb(timon.identity.viewerFromRequest(req));
+    const task = scope.getTask(params.data.id);
+    const root = task?.verification_root_id ? scope.getTask(task.verification_root_id) : task;
+    if (!root) {
+      res.status(404).json(timon.kit.apiError("not_found", "not found"));
+      return;
+    }
+    if (timon.kanban.rejectCrossProject(req, res, root)) return;
+    if (timon.kanban.delegatingAgent(req) !== null) {
+      timon.identity.auditRequest(req, "task.continue_refused", root.id);
+      res.status(403).json(timon.kit.apiError(
+        "task_continue_person_only",
+        "task refused: only a person can continue a chain past its review limit"
+      ));
+      return;
+    }
+    if (timon.kanban.rejectTaskProjectRole(req, res, root, "launch")) return;
+    if (timon.kanban.rejectTaskLaunch(req, res, root.project, root.agent_name)) return;
+    const continued = timon.kanban.continueCappedChain(root.id);
+    if (!continued.ok) {
+      res.status(409).json(timon.kit.apiError("task_continue_refused", `task refused: ${continued.reason}`, { detail: continued.reason }));
+      return;
+    }
+    timon.identity.auditRequest(req, "task.continue", `${root.id} round:${continued.iteration} repair:${continued.repairId}`);
+    res.json({ task: scope.getTask(continued.repairId), root_task_id: root.id, review_task_id: continued.reviewId });
+  });
   app.get("/api/tasks/:id", (req, res) => {
     const scope = timon.kanban.scopedDb(timon.identity.viewerFromRequest(req));
-    const task = scope.getTask(req.params.id);
+    let task = scope.getTask(req.params.id);
+    if (!task) {
+      const matches = scope.findTasksByIdPrefix(req.params.id);
+      if (matches.length > 1) {
+        const detail = `several tasks have an id starting with ${req.params.id}, use the full id`;
+        res.status(409).json(timon.kit.apiError("task_body_invalid", detail, { detail }));
+        return;
+      }
+      task = matches[0];
+    }
     if (!task) {
       res.status(404).json(timon.kit.apiError("not_found", "not found"));
       return;
@@ -1566,6 +1619,7 @@ ${comment}` : note;
 var z4, TASK_PREVIEW_CHARS, BOARD_STATUSES, DELETE_REFUSALS, ProjectSlugSchema, TaskListViewSchema, MERGED_SHA_RE, SUMMARY_MAX, SummarySchema, LEGACY_PIPELINES_SUCCESSOR_DOCS;
 var init_routes = __esm({
   "src/routes.ts"() {
+    "use strict";
     init_approval_routes();
     init_human_step_routes();
     init_pipeline_body();
@@ -1925,6 +1979,7 @@ ${item.notes}` : `(no description)`,
 var z5, PROJECT_TODO_LIST_MAX_LIMIT, splitComma, LIST_QUERY;
 var init_project_todo_routes = __esm({
   "src/project-todo-routes.ts"() {
+    "use strict";
     init_timon();
     ({ z: z5 } = timon.kit);
     PROJECT_TODO_LIST_MAX_LIMIT = 1e3;
@@ -2133,6 +2188,7 @@ function registerAttachmentRoutes(app) {
 var z6, READ_PERMISSIONS, TaskParams, TodoParams, AttachmentParams;
 var init_attachment_routes = __esm({
   "src/attachment-routes.ts"() {
+    "use strict";
     init_timon();
     ({ z: z6 } = timon.kit);
     READ_PERMISSIONS = ["kanban:read", "kanban:write"];
@@ -2354,6 +2410,7 @@ function registerIntegrationRoutes(app, deps = {}) {
 var z7, PersonRequired, CheckDraftBody, PlanBranchBody;
 var init_integration_routes = __esm({
   "src/integration-routes.ts"() {
+    "use strict";
     init_timon();
     ({ z: z7 } = timon.kit);
     PersonRequired = class extends Error {
@@ -2429,7 +2486,7 @@ function registerPrRoutes(app, deps = {}) {
       });
       return;
     }
-    timon.identity.auditRequest(req, "integration.pr_opened", `${out.repository}#${out.pr.number}`);
+    timon.identity.auditRequest(req, out.updated ? "integration.pr_updated" : "integration.pr_opened", `${out.repository}#${out.pr.number}`);
     res.json(out);
   };
   app.post("/api/tasks/:id/pull-request", handler("task"));
@@ -2497,6 +2554,7 @@ function registerPrRoutes(app, deps = {}) {
 var z8, PrOpenParams, PrOpenBody, PrReconcileBody, SeriesBranchBody;
 var init_pr_routes = __esm({
   "src/pr-routes.ts"() {
+    "use strict";
     init_timon();
     ({ z: z8 } = timon.kit);
     PrOpenParams = z8.object({
@@ -2658,6 +2716,7 @@ function registerExternalPrRoutes(app, deps = {}) {
 var z9, Params3, PrepareBody, PageQuery, CheckLogQuery;
 var init_external_pr_routes = __esm({
   "src/external-pr-routes.ts"() {
+    "use strict";
     init_timon();
     ({ z: z9 } = timon.kit);
     Params3 = z9.object({
@@ -2911,6 +2970,7 @@ function registerLandingRoutes(app, deps = {}) {
 var z10, Id, ListQuery, PreviewBody, EmptyBody, RepairBody, LandBody;
 var init_landing_routes = __esm({
   "src/landing-routes.ts"() {
+    "use strict";
     init_pr_routes();
     init_timon();
     ({ z: z10 } = timon.kit);
@@ -3180,6 +3240,7 @@ function registerForgeProposalRoutes(app, deps = {}) {
 var z11, Params4, ListQuery2, Body, CreateBody, EditBody, PublishBody, DiscardBody;
 var init_forge_proposal_routes = __esm({
   "src/forge-proposal-routes.ts"() {
+    "use strict";
     init_timon();
     ({ z: z11 } = timon.kit);
     Params4 = z11.object({
@@ -3372,6 +3433,7 @@ function registerForgeBranchRoutes(app, deps = {}) {
 var z12, PullParams, ConflictParams, EmptyBody2, PathField, FileBody, SuggestBody;
 var init_forge_branch_routes = __esm({
   "src/forge-branch-routes.ts"() {
+    "use strict";
     init_forge_proposal_routes();
     init_timon();
     ({ z: z12 } = timon.kit);
@@ -3434,6 +3496,7 @@ function registerForgeAvatarRoutes(app, deps = {}) {
 var z13, AvatarQuery;
 var init_forge_avatar_routes = __esm({
   "src/forge-avatar-routes.ts"() {
+    "use strict";
     init_timon();
     ({ z: z13 } = timon.kit);
     AvatarQuery = z13.object({ url: z13.string().min(1).max(500) }).strict();
@@ -3637,6 +3700,7 @@ function registerKanbanPipelineRoutes(app) {
 var z14, projectQuery, agentQuery;
 var init_kanban_pipeline_routes = __esm({
   "src/kanban-pipeline-routes.ts"() {
+    "use strict";
     init_timon();
     ({ z: z14 } = timon.kit);
     projectQuery = z14.string().max(100).regex(/^[A-Za-z0-9][A-Za-z0-9._-]*$/);
@@ -3732,6 +3796,7 @@ function registerKanbanPipelineAdjustmentRoutes(app) {
 var z15, slugSchema;
 var init_kanban_pipeline_adjustment_routes = __esm({
   "src/kanban-pipeline-adjustment-routes.ts"() {
+    "use strict";
     init_kanban_pipeline_routes();
     init_timon();
     ({ z: z15 } = timon.kit);
@@ -3834,6 +3899,7 @@ function registerKanbanStepTemplateRoutes(app) {
 var z16, WHAT2, versionQuery;
 var init_kanban_step_template_routes = __esm({
   "src/kanban-step-template-routes.ts"() {
+    "use strict";
     init_kanban_pipeline_routes();
     init_timon();
     ({ z: z16 } = timon.kit);
@@ -3875,6 +3941,7 @@ function registerKanbanProposalRoutes(app) {
 var z17, ProposalId;
 var init_kanban_proposal_routes = __esm({
   "src/kanban-proposal-routes.ts"() {
+    "use strict";
     init_timon();
     ({ z: z17 } = timon.kit);
     ProposalId = z17.uuid();
@@ -3930,6 +3997,7 @@ function start(ctx) {
 }
 var init_board = __esm({
   "src/board.ts"() {
+    "use strict";
     init_routes();
     init_project_todo_routes();
     init_attachment_routes();

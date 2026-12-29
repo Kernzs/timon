@@ -472,6 +472,10 @@
         "label": "Docker",
         "description": "Estado de los contenedores por proyecto e inicio/parada. Requiere un motor de contenedores."
       },
+      "discord": {
+        "label": "Discord",
+        "description": "Habla con un agente en mensajes directos, canales e hilos de Discord, con tu propio bot o la app de Timon."
+      },
       "video-factory": {
         "label": "Fábrica de vídeo",
         "description": "Genera vídeos a partir de una imagen fija y un prompt."
@@ -524,9 +528,17 @@
         "label": "Terminal del host",
         "description": "Abre el terminal o el gestor de archivos de la máquina en una ventana de escritorio. Requiere una sesión gráfica."
       },
+      "slack": {
+        "label": "Slack",
+        "description": "Habla con un agente por mensaje directo o en un hilo con tu aplicación de Slack o la de Timon."
+      },
       "telegram": {
         "label": "Telegram",
-        "description": "Canal entrante de Telegram: habla con un agente desde un chat."
+        "description": "Habla con un agente en chats privados, grupos y temas, con tu propio bot o la app de Timon."
+      },
+      "whatsapp": {
+        "label": "WhatsApp",
+        "description": "Habla con un agente desde WhatsApp, a través del relé de Timon."
       },
       "resources-guard": {
         "label": "Guardián de recursos",
@@ -535,6 +547,10 @@
       "vault": {
         "label": "Vault",
         "description": "Vault de Obsidian: la tarjeta del grafo en el cockpit y el disco de /brain."
+      },
+      "call": {
+        "label": "Llamadas de voz",
+        "description": "Mantiene una conversación hablada con un agente, sea cual sea el motor de voz. GPT-Live lo necesita."
       },
       "gpt-live": {
         "label": "Voz GPT-Live",

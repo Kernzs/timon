@@ -472,6 +472,10 @@
         "label": "Docker",
         "description": "프로젝트별 컨테이너 상태와 시작/중지. 컨테이너 엔진이 필요합니다."
       },
+      "discord": {
+        "label": "Discord",
+        "description": "내 봇이나 Timon 앱으로 Discord 다이렉트 메시지, 채널, 스레드에서 에이전트와 대화합니다."
+      },
       "video-factory": {
         "label": "비디오 팩토리",
         "description": "정지 이미지와 프롬프트로 동영상을 렌더링합니다."
@@ -524,9 +528,17 @@
         "label": "호스트 터미널",
         "description": "컴퓨터의 터미널이나 파일 관리자를 데스크톱 창에서 엽니다. 그래픽 세션이 필요합니다."
       },
+      "slack": {
+        "label": "Slack",
+        "description": "자체 Slack 앱이나 Timon 앱으로 다이렉트 메시지와 스레드에서 에이전트와 대화하세요."
+      },
       "telegram": {
         "label": "Telegram",
-        "description": "Telegram 수신 채널: 채팅에서 에이전트와 대화합니다."
+        "description": "내 봇이나 Timon 앱으로 개인 채팅, 그룹, 토픽에서 에이전트와 대화합니다."
+      },
+      "whatsapp": {
+        "label": "WhatsApp",
+        "description": "Timon 릴레이를 통해 WhatsApp에서 에이전트와 대화하세요."
       },
       "resources-guard": {
         "label": "리소스 가드",
@@ -535,6 +547,10 @@
       "vault": {
         "label": "볼트",
         "description": "Obsidian 볼트: 콕핏의 그래프 타일과 /brain 디스크."
+      },
+      "call": {
+        "label": "음성 통화",
+        "description": "어떤 음성 엔진을 쓰든 에이전트와의 음성 대화를 관리합니다. GPT-Live에 필요합니다."
       },
       "gpt-live": {
         "label": "GPT-Live 음성",

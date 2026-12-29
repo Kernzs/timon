@@ -1,7 +1,8 @@
 /**
- * The address section of the MCP page follows the daemon's switch
- * (`TIMON_REMOTE_MCP`, off by default): off, absent from an older daemon's
- * capabilities, or not loaded yet, the package registers nothing at all.
+ * The address card of the MCP page, on or off (`TIMON_REMOTE_MCP`, off by
+ * default: the card is then the button that turns it on). Absent from an
+ * older daemon's capabilities, or not loaded yet, the package registers
+ * nothing.
  *
  * Loaded the way the platform loads a browser half: from the `lib/client.js`
  * it ships, with the platform's modules bound to the app's own.
@@ -41,11 +42,11 @@ async function registered(remoteMcp: boolean | undefined): Promise<string[]> {
   return slots;
 }
 
-test('switched off, absent or not loaded: no section is registered', async () => {
-  assert.deepEqual(await registered(false), []);
+test('absent or not loaded: no section is registered', async () => {
   assert.deepEqual(await registered(undefined), []);
 });
 
-test('switched on: the section takes its place on the MCP page', async () => {
-  assert.deepEqual(await registered(true), ['mcp.featured']);
+test('off as on, the section takes its place at the top of the MCP page', async () => {
+  assert.deepEqual(await registered(false), ['mcp.lead']);
+  assert.deepEqual(await registered(true), ['mcp.lead']);
 });

@@ -19,7 +19,7 @@
 import { FORMER_PACKAGE_PAGES, FORMER_PACKAGE_ROUTES, formerModuleId } from '../kernel/legacy-ids.js';
 import { BUNDLED_IDENTITY } from '../plugins/bundled-identity.js';
 import type { PluginPublic } from '../plugins/public.js';
-import { userAllows } from './permissions.js';
+import { explainGrantsAll, userAllows } from './permissions.js';
 import type { DbViewer } from './owned.js';
 
 /**
@@ -180,12 +180,46 @@ function pluginGranted(plugin: PluginPublic, viewer: DbViewer | null | undefined
   return false;
 }
 
+/**
+ * Packages that carry a feature an action already opened while the daemon and
+ * the app held it: the voice of a call, for whoever may start a mission. By
+ * plugin id, and only for the package of the release (`releasePackageOpens`).
+ */
+const OPENED_BY_ACTION: Readonly<Record<string, string>> = Object.freeze({
+  call: 'missions:spawn',
+  'gpt-live': 'missions:spawn',
+});
+
+/**
+ * Whether an action opens this package without `plugin:<id>`. Three doors ask,
+ * and no other: its line in the gallery (`filterGallery`), its browser half
+ * (`bundles.ts`) and its own router (`context.ts`), whose routes keep their own
+ * checks. Not its pages, its settings nor its card's art.
+ *
+ * `shipped`: the release vouches for its files (`builtin.ts`), as the loader
+ * established it. Neither the id nor anything the manifest says proves it: an
+ * installed package that takes one of these ids gets nothing here. A role that
+ * refuses the plugin, by name or with every plugin, keeps refusing it.
+ */
+export function releasePackageOpens(
+  viewer: DbViewer | null | undefined,
+  { id, shipped }: { id: string; shipped: boolean },
+): boolean {
+  const action = Object.hasOwn(OPENED_BY_ACTION, id) ? OPENED_BY_ACTION[id] : undefined;
+  if (!shipped || action === undefined || !viewer) return false;
+  const former = formerModuleId(id);
+  const names = [`plugin:${id}`, ...(former === null ? [] : [`plugin:${former}`])];
+  if (!viewer.isSuperadmin && explainGrantsAll(viewer.permissions ?? [], names).some(({ deniedBy }) => deniedBy.length > 0)) return false;
+  return viewerAllows(viewer, action);
+}
+
 export function filterGallery(
   plugins: readonly PluginPublic[],
   viewer: DbViewer | null | undefined,
 ): PluginPublic[] {
   if (viewerSurfacesUnrestricted(viewer)) return [...plugins];
-  return plugins.filter((plugin) => pluginVisible(plugin, viewer));
+  return plugins.filter((plugin) => pluginVisible(plugin, viewer)
+    || releasePackageOpens(viewer, { id: plugin.id, shipped: plugin.client?.shipped === true }));
 }
 
 export function declaredPages(plugins: readonly PluginPublic[] = []): string[] {
@@ -298,7 +332,8 @@ export function attachSurfaces<T extends object>(
  * The whole of a third-party package: its host API (`ctx.router`), and every
  * surface it declares. `plugin:<id>` (or `plugin:*` / `*`) is the only grant
  * that opens it — deny-by-default, 404 rather than 403 so a hidden plugin
- * does not confirm its existence.
+ * does not confirm its existence. (`releasePackageOpens` is asked beside it for
+ * the router of two packages of the release, never here.)
  *
  * Chrome surface grants are deliberately NOT accepted here. They name a
  * theme or layout, not a package: a role allowed to wear third-party chrome

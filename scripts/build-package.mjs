@@ -89,10 +89,16 @@ async function tailwindConfig() {
   return module.exports.default ?? module.exports;
 }
 
-/** The packages whose sources this one compiles into itself (`'../../<name>/src/…'`): their classes are its own too. */
+/**
+ * The packages whose sources this one compiles into itself: their classes are its own too. Another
+ * plugin (`'../../<name>/src/…'`) or a shared package (`'../../../packages/<name>/src/…'`).
+ */
 function borrowed(dir) {
   const sources = readdirSync(join(dir, 'src')).filter((name) => /\.tsx?$/.test(name)).map((name) => readFileSync(join(dir, 'src', name), 'utf8'));
-  return [...new Set(sources.flatMap((text) => [...text.matchAll(/'\.\.\/\.\.\/([\w-]+)\/src\//g)].map((match) => join(dir, '..', match[1]))))].sort();
+  return [...new Set(sources.flatMap((text) => [
+    ...[...text.matchAll(/'\.\.\/\.\.\/([\w-]+)\/src\//g)].map((match) => join(dir, '..', match[1])),
+    ...[...text.matchAll(/'(?:\.\.\/)+packages\/([\w-]+)\/src\//g)].map((match) => join(ROOT, 'packages', match[1])),
+  ]))].sort();
 }
 
 export async function packageStyles(dir, id) {
@@ -147,10 +153,9 @@ export async function buildPackage(dir) {
   const { timon } = pkg;
   const outputs = {};
   // Same bytes from any folder: esbuild names each source by its path from here, links not followed.
-  // `tsconfigRaw`: the package's tsconfig type-checks (its `paths` point at type
-  // sources of the repository); the build resolves what package.json declares,
-  // from the package's own dependencies — the ESM copy, not a CJS one next door.
-  const common = { absWorkingDir: dir, bundle: true, write: false, format: 'esm', target: 'es2022', charset: 'utf8', logLevel: 'silent', legalComments: 'none', preserveSymlinks: true, tsconfigRaw: '{}' };
+  // The package's tsconfig is read for its `paths`: a dependency it declares
+  // resolves from its own tree, and a path stands in for what it does not carry.
+  const common = { absWorkingDir: dir, bundle: true, write: false, format: 'esm', target: 'es2022', charset: 'utf8', logLevel: 'silent', legalComments: 'none', preserveSymlinks: true };
   const entry = async (name, options) => {
     const source = sourceOf(dir, name);
     if (!source) return;
