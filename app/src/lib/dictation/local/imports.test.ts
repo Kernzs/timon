@@ -1,12 +1,13 @@
 /**
- * Ratchet of the `local-dictation` occupant (TODO #484 §3.5): its code
- * imports nothing of the app but the dictation contract's types and
- * `@timon/ui` — what a third-party engine gets. The desktop bridge
- * (`window.timonDesktop.speech`) is the one thing it has that a third party
- * has not, and it reads it from `window`, not from an import.
+ * Ratchet of the `local-dictation` package (TODO #484 §3.5): its code
+ * imports nothing of the app but the dictation contract's types and the
+ * platform's two surfaces, `@timon/ui` and `@timon/system` — what a
+ * third-party engine gets. The desktop bridge (`window.timonDesktop.speech`)
+ * is the one thing it has that a third party has not, and it reads it from
+ * `window`, not from an import.
  *
- * A failure here means the occupant leaned on a product internal: expose what
- * it needs through the contract or `@timon/ui` instead (and record it in
+ * A failure here means the package leaned on a product internal: expose what
+ * it needs through the contract or the platform instead (and record it in
  * `contract-surface.json`), never widen this list for convenience.
  */
 import assert from 'node:assert/strict';
@@ -14,20 +15,22 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import test from 'node:test';
 
-const ROOT = join(process.cwd(), 'src', 'plugins-client');
-const FOLDER = join(ROOT, 'local-dictation');
-const ENTRY = join(ROOT, 'local-dictation.tsx');
+const ROOT = join(process.cwd(), '..', 'plugins', 'local-dictation');
+const FOLDER = join(ROOT, 'src');
+const ENTRY = join(FOLDER, 'client.tsx');
 
 /** External packages it may bundle, as a third party would. */
-const PACKAGES = new Set(['react', 'react-dom', 'lucide-react', 'sonner']);
+const PACKAGES = new Set(['react', 'react-dom', 'lucide-react']);
 /** The public surfaces, by specifier; `typeOnly`: erased at build, nothing of the app runs. */
 const SURFACES: Record<string, { typeOnly: boolean }> = {
   '@timon/ui': { typeOnly: false },
+  // The app's toaster, its i18n and its UI kit, served to every package.
+  '@timon/system': { typeOnly: false },
+  // The package's own utility classes, compiled by `scripts/build-package.mjs`.
+  'timon:styles': { typeOnly: false },
   // The app's mirror of the SDK's dictation types (`@timon-ai/sdk`).
   '@/lib/dictation/contract': { typeOnly: true },
 };
-/** The bundled half's own shape (`BundledClientPlugin`), from the entry file only. */
-const ENTRY_TYPES = './types';
 
 type Import = { specifier: string; typeOnly: boolean };
 
@@ -50,10 +53,9 @@ function refusal(file: string, item: Import): string | null {
   const surface = SURFACES[item.specifier];
   if (surface) return surface.typeOnly && !item.typeOnly ? `${item.specifier} may only be imported with \`import type\`` : null;
   if (item.specifier.startsWith('.')) {
-    if (file === ENTRY && item.specifier === ENTRY_TYPES) return item.typeOnly ? null : `${ENTRY_TYPES} may only be imported with \`import type\``;
     const target = resolve(join(file, '..'), item.specifier);
     const inside = target === ENTRY.replace(/\.tsx$/, '') || target === FOLDER || target.startsWith(FOLDER + sep);
-    return inside ? null : `${item.specifier} leaves the occupant`;
+    return inside ? null : `${item.specifier} leaves the package`;
   }
   if (item.specifier.startsWith('@/')) return `${item.specifier} is a product internal`;
   const name = item.specifier.startsWith('@') ? item.specifier.split('/').slice(0, 2).join('/') : item.specifier.split('/')[0]!;
@@ -95,7 +97,7 @@ test('the ratchet refuses what it exists to refuse', () => {
   }
 });
 
-test('local-dictation imports nothing of app/src/lib but the contract\'s types and @timon/ui', () => {
+test('local-dictation imports nothing of the app but the contract\'s types and the platform surfaces', () => {
   const problems: string[] = [];
   for (const file of occupantFiles()) {
     const source = readFileSync(file, 'utf8');

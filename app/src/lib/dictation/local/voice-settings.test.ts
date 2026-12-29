@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 
-import { DEFAULT_VOICE_SETTINGS, readVoiceSettings, writeVoiceSettings } from './voice-settings';
+import { DEFAULT_VOICE_SETTINGS, readVoiceSettings, writeVoiceSettings } from '../../../../../plugins/local-dictation/src/voice-settings';
 
 test('a stored value this build cannot read is the default, one field at a time', () => {
   assert.deepEqual(readVoiceSettings(null), DEFAULT_VOICE_SETTINGS);

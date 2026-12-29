@@ -8,6 +8,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { packagePart } from '@/lib/package-client-test-dom';
 
 type State = { modelId: string; status: string; receivedBytes: number; totalBytes: number; error: string | null };
 
@@ -135,9 +136,17 @@ async function mount(options: {
   const { setLocale } = await import('@/lib/i18n');
   await import('@/lib/i18n-test-locales');
   setLocale(options.locale ?? 'en');
-  const { resetVoiceSettingsCache, updateVoiceSettings } = await import('./voice-settings');
+  // One bundle for all three: `packagePart` builds a copy each call, and the
+  // pane writes the language the card then reads.
+  const parts = await packagePart<typeof import('../../../../../plugins/local-dictation/src/local-dictation-settings')
+    & typeof import('../../../../../plugins/local-dictation/src/voice-settings')
+    & typeof import('../../../../../plugins/local-dictation/src/consent-card')>(
+    'local-dictation',
+    ['local-dictation-settings.tsx', 'voice-settings.ts', 'consent-card.tsx'],
+  );
+  const { resetVoiceSettingsCache, updateVoiceSettings } = parts;
   resetVoiceSettingsCache();
-  const { LocalDictationSettings } = await import('./local-dictation-settings');
+  const { LocalDictationSettings, LocalModelConsentCard } = parts;
   const { DictationSettingsPageProvider } = await import('@/lib/dictation/settings-page');
   function Panel() {
     const [isOpen, setOpen] = React.useState(false);
@@ -145,7 +154,6 @@ async function mount(options: {
       value: { isOpen, open: () => setOpen(true), back: () => setOpen(false) },
     }, React.createElement(LocalDictationSettings));
   }
-  const { LocalModelConsentCard } = await import('./consent-card');
   const root = createRoot(document.getElementById('root')!);
   await React.act(async () => {
     root.render(options.card ? React.createElement(LocalModelConsentCard, { onClose: () => {} }) : React.createElement(Panel));

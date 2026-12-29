@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import {
   readImportResult, readModelListings, readModelState, readPackOffers, readPackResult, readSpeechEvent, readSpeechState, readStartResult,
   wrapSpeechBridge, type RawSpeechBridge,
-} from './desktop-speech';
+} from '../../../../../plugins/local-dictation/src/desktop-speech';
 
 const model = { modelId: 'parakeet-tdt-0.6b-v3-int8', status: 'absent', receivedBytes: 0, totalBytes: 670_478_772, error: null };
 

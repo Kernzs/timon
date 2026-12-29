@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useSyncExternalStore, type ReactElement } from 'react';
+import { createElement, useEffect, useSyncExternalStore, type ReactElement } from 'react';
 import { Loader2 } from 'lucide-react';
 
 import { Button, getLocale, t } from '@timon/ui';

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactElement } from 'react';
+import { createElement, useEffect, useState, type ReactElement } from 'react';
 import { Mic } from 'lucide-react';
 
 import { getLocale, t, useSettingsOpen } from '@timon/ui';

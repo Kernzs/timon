@@ -1,8 +1,8 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 
-import type { ModelState, SpeechBridge, SpeechEvent, SpeechState } from './desktop-speech';
-import { LocalEngineStore } from './local-engine';
+import type { ModelState, SpeechBridge, SpeechEvent, SpeechState } from '../../../../../plugins/local-dictation/src/desktop-speech';
+import { LocalEngineStore } from '../../../../../plugins/local-dictation/src/local-engine';
 
 const model = (status: ModelState['status'], receivedBytes = 0): ModelState => ({
   modelId: 'm', status, receivedBytes, totalBytes: 670_000_000, error: null,

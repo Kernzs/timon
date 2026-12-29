@@ -5,6 +5,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { packagePart } from '@/lib/package-client-test-dom';
 
 type Model = { modelId: string; status: string; receivedBytes: number; totalBytes: number; error: string | null };
 const TOTAL = 670_478_772;
@@ -40,7 +41,7 @@ async function mount() {
   const { createRoot } = await import('react-dom/client');
   const { setLocale } = await import('@/lib/i18n');
   setLocale('en');
-  const { LocalModelConsentCard } = await import('./consent-card');
+  const { LocalModelConsentCard } = await packagePart<typeof import('../../../../../plugins/local-dictation/src/consent-card')>('local-dictation', ['consent-card.tsx']);
   let closed = 0;
   const root = createRoot(document.getElementById('root')!);
   await React.act(async () => { root.render(React.createElement(LocalModelConsentCard, { onClose: () => { closed += 1; } })); });

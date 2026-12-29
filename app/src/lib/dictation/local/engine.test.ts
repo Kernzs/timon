@@ -2,10 +2,10 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 
 import type { DictationEvent } from '@/lib/dictation/contract';
-import type { ModelListing, ModelState, SpeechBridge, SpeechEvent, SpeechState, StartRequest, StartResult } from './desktop-speech';
-import { createLocalDictationEngine, LOCAL_ENGINE_ID } from './engine';
-import { LocalEngineStore } from './local-engine';
-import { DEFAULT_VOICE_SETTINGS, type VoiceSettings } from './voice-settings';
+import type { ModelListing, ModelState, SpeechBridge, SpeechEvent, SpeechState, StartRequest, StartResult } from '../../../../../plugins/local-dictation/src/desktop-speech';
+import { createLocalDictationEngine, LOCAL_ENGINE_ID } from '../../../../../plugins/local-dictation/src/engine';
+import { LocalEngineStore } from '../../../../../plugins/local-dictation/src/local-engine';
+import { DEFAULT_VOICE_SETTINGS, type VoiceSettings } from '../../../../../plugins/local-dictation/src/voice-settings';
 
 const model = (status: ModelState['status'], modelId = 'parakeet'): ModelState => ({
   modelId, status, receivedBytes: 0, totalBytes: 670_000_000, error: null,

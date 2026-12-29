@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 
-import { loadPackOffers, packPluginIds } from './plugin-packs';
+import { loadPackOffers, packPluginIds } from '../../../../../plugins/local-dictation/src/plugin-packs';
 
 const entry = (id: string) => ({ id, label: id, languages: { codes: ['fr'], mode: 'forced' }, files: [{ sizeBytes: 10 }] });
 

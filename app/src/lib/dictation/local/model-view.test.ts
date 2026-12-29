@@ -3,12 +3,12 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import type { ModelErrorCode, ModelListing, ModelState, SpeechState } from './desktop-speech';
+import type { ModelErrorCode, ModelListing, ModelState, SpeechState } from '../../../../../plugins/local-dictation/src/desktop-speech';
 import {
   activeModel, automaticModel, catalogLanguages, chosenModel, confirmsDownload, effectiveLanguage, formatBytes, languageName, modelChoices, modelErrorKey,
   LARGE_DOWNLOAD_BYTES, modelView, preciseSuggestion, recommendedModel,
-} from './model-view';
-import type { VoiceSettings } from './voice-settings';
+} from '../../../../../plugins/local-dictation/src/model-view';
+import type { VoiceSettings } from '../../../../../plugins/local-dictation/src/voice-settings';
 
 const TOTAL = 670_478_772;
 const state = (model: Partial<ModelState>, engine: SpeechState['engine'] = 'available'): SpeechState => ({
@@ -57,7 +57,7 @@ test('the size is formatted at runtime from the catalogue total, in the UI local
 test('every download failure the desktop reports has its message in both locales', () => {
   const codes: ModelErrorCode[] = ['network', 'http', 'stalled', 'integrity', 'disk-full', 'io'];
   for (const locale of ['en', 'fr']) {
-    const messages = JSON.parse(readFileSync(new URL(`../../locales/${locale}/core.json`, import.meta.url), 'utf8')) as Record<string, unknown>;
+    const messages = JSON.parse(readFileSync(new URL(`../../../locales/${locale}/core.json`, import.meta.url), 'utf8')) as Record<string, unknown>;
     for (const code of codes) {
       const value = modelErrorKey(code).split('.').reduce<unknown>((node, key) => (node as Record<string, unknown> | undefined)?.[key], messages);
       assert.equal(typeof value, 'string', `${locale}: no message for ${code}`);
