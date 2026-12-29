@@ -97,7 +97,9 @@ async function mount(ctx: TestContext, { width = 1200, height = 800, exclusive =
     return act(() => { root.render(React.createElement(Harness, { initial })); });
   };
   ctx.after(async () => {
-    await act(() => root.unmount());
+    // A Radix menu gives the focus back in a timer after it unmounts: let it
+    // run before this window's globals are taken away.
+    await act(async () => { root.unmount(); await tick(); });
     dispose();
     dom.window.close();
     for (const [key, d] of saved) { if (d) Object.defineProperty(globalThis, key, d); else Reflect.deleteProperty(globalThis, key); }
