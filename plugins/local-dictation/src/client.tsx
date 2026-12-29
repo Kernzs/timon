@@ -52,7 +52,8 @@ export function apply(ctx: ClientContext): void {
       unstyled: true,
     });
   }));
-  ctx.effect(close);
+  // `effect` runs what it is given and keeps what that returns: the card closes when the package leaves, not now.
+  ctx.effect(() => close);
   ctx.slots.register(
     { slot: 'dictation.engine', key: LOCAL_ENGINE_ID, dictation: createLocalDictationEngine(store) },
     scopedToPackage(PLUGIN, LocalDictationSettings),
