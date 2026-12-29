@@ -12,9 +12,9 @@ import * as system from './system-kit';
 const NAMES = [
   'AGENTS_CHANGED_EVENT', 'AGENTS_STRUCTURE_CHANGED_EVENT', 'ALL_FILTER', 'ATTENTION_TEXT', 'AccountLinkDialog', 'ActiveAgentAvatar',
   'AgentAvatar', 'AgentConversation', 'AgentFiles', 'AgentMenuActions', 'AgentMenuSlot', 'AgentPointerMenu', 'AttachmentsField',
-  'BROKEN_TEXT', 'BROWSER_DRAWER_SLOT', 'BROWSER_PANEL_NAVIGATE', 'BackToLocalButton', 'Badge', 'BoardLink', 'BrowserChromeProvider',
+  'BRAND', 'BROKEN_TEXT', 'BROWSER_DRAWER_SLOT', 'BROWSER_PANEL_NAVIGATE', 'BackToLocalButton', 'Badge', 'BoardLink', 'BrowserChromeProvider',
   'BrowserDrawerSlot', 'BrowserProfileSelect', 'BrowserSurfaceSlot', 'BrowserToolbarSlot', 'CHAT_ISLAND_TYPE', 'CONFLICT_DIALOG_SLOT',
-  'ChatLink', 'ChipToggles', 'ClampedText', 'ConnectorCards', 'ConversationView', 'CopyNotificationButton', 'CrewStack',
+  'ChatLink', 'ChipToggles', 'ClampedText', 'ConnectorCards', 'ConversationView', 'CopyField', 'CopyNotificationButton', 'CrewStack',
   'DEFAULT_EXCLUDED_APPS', 'DEFAULT_KANBAN_FILTERS', 'DialogPanel', 'Dropdown', 'DropdownMenuGroup', 'DropdownMenuRadioGroup',
   'DropdownMenuRadioItem', 'DuplicateAgentDialog', 'EMPTY_PROJECTS_ACTIVITY', 'EndedMainAgentWelcome', 'ExcludedAppsDialog', 'FaceAgent',
   'FileContextMenu', 'FramedFace', 'GITHUB_STEP_KINDS', 'GestureLink', 'HOST_ROUTE', 'HOST_SOURCE', 'HumanStepForm', 'HumanStepSection',

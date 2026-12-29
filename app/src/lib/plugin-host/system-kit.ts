@@ -174,6 +174,7 @@ export {
   type TerminalOpenRequest, type TerminalScope, type TerminalSession, type TerminalStatus, type TerminalUnavailableReason,
 } from '@/lib/terminal-web';
 // A notification as the Agents page's rail and the notification centre both paint it.
+export { CopyField } from '@/components/plugins-area/connectors/copy-field';
 export { CopyNotificationButton } from '@/components/notifications/copy-notification-button';
 export { NotificationIconBadge, NotificationKindBadge, UrgentPill } from '@/components/notifications/notification-icon';
 export { PluginPermissionNotificationAction } from '@/components/plugin-permissions/notification-action';
@@ -188,6 +189,8 @@ export { plainPreview } from '@/lib/plain-preview';
 export { reportNoUnread } from '@/lib/app-badge';
 /** The account of the page each time it is named, the first included: for a store that lives outside React. */
 export { onAccountChange as onAccountAnnounced } from '@/lib/account-change';
+/** The brand of this install, white-label included: its name, its domain (the docs links keep it) and its colours. */
+export { BRAND };
 export const PRODUCT_NAME: string = BRAND.displayName;
 export { machineScopedStorage } from '@/lib/machines/machine-storage';
 export { mdToSafeHtml } from '@/lib/markdown';
