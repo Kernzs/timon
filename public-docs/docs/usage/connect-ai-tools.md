@@ -18,6 +18,8 @@ Which address it shows depends on how this Timon can be reached:
 
 **Copy the address for an app on this computer**, under the address, copies `http://127.0.0.1:<port>/mcp`, for an app that runs on the same computer as Timon.
 
+The section is a [built-in plugin](plugins-gallery.md#built-in-plugins): you can disable or uninstall it, and it leaves this page.
+
 :::note Apps that run on their vendor's servers
 Claude and ChatGPT **on the web** connect from their vendor's servers, which cannot reach a tailnet address. Use their desktop app on a device of your tailnet, or give Timon a public HTTPS address. Timon never publishes itself on the internet for you.
 :::

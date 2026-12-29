@@ -1,29 +1,11 @@
 /**
- * Client side of "Timon in your other tools": the one address an outside MCP
- * client is given, the apps a person approved, and the consent page's calls.
- * The daemon decides everything (`orchestrator/src/remote-mcp/oauth-routes.ts`);
- * this file only types its answers.
+ * The consent page's calls: what an outside app asks for and the answer a
+ * person gives (`orchestrator/src/remote-mcp/oauth-routes.ts`). The address
+ * it is given and the apps already approved live with the package, in
+ * `plugins/mcp-remote-access/src/api.ts`.
  */
 
 const BASE = '/api/ui/remote-access';
-
-export type RemoteAccessAddress = {
-  /** The address to paste, `null` when nothing reaches this machine from outside. */
-  url: string | null;
-  source: 'tailnet' | 'public' | null;
-  /** The daemon on this machine, for an app running here. */
-  localUrl: string;
-  /** Whether this person may publish the machine on the tailnet (`devices/reachable`). */
-  canPublish: boolean;
-};
-
-export type ConnectedApp = {
-  id: string;
-  clientName: string;
-  redirectHost: string | null;
-  createdAt: number;
-  lastUsedAt: number | null;
-};
 
 export type ConsentPreview = {
   client: { name: string; redirectHost: string | null };
@@ -36,54 +18,6 @@ export type ConsentRefusal = { kind: 'refused'; code: string; redirect: string |
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
-
-export function readAddress(body: unknown): RemoteAccessAddress | null {
-  if (!isRecord(body) || typeof body.localUrl !== 'string') return null;
-  const source = body.source === 'tailnet' || body.source === 'public' ? body.source : null;
-  return {
-    url: typeof body.url === 'string' && body.url ? body.url : null,
-    source: typeof body.url === 'string' && body.url ? source : null,
-    localUrl: body.localUrl,
-    canPublish: body.canPublish === true,
-  };
-}
-
-export function readConnectedApps(body: unknown): ConnectedApp[] {
-  if (!isRecord(body) || !Array.isArray(body.clients)) return [];
-  return body.clients.flatMap((row): ConnectedApp[] => {
-    if (!isRecord(row) || typeof row.id !== 'string' || typeof row.clientName !== 'string' || typeof row.createdAt !== 'number') return [];
-    return [{
-      id: row.id,
-      clientName: row.clientName,
-      redirectHost: typeof row.redirectHost === 'string' ? row.redirectHost : null,
-      createdAt: row.createdAt,
-      lastUsedAt: typeof row.lastUsedAt === 'number' ? row.lastUsedAt : null,
-    }];
-  });
-}
-
-export async function fetchRemoteAccess(): Promise<RemoteAccessAddress | null> {
-  try {
-    const r = await fetch(BASE, { cache: 'no-store' });
-    return r.ok ? readAddress(await r.json()) : null;
-  } catch { return null; }
-}
-
-export async function fetchConnectedApps(): Promise<ConnectedApp[] | null> {
-  try {
-    const r = await fetch(`${BASE}/clients`, { cache: 'no-store' });
-    return r.ok ? readConnectedApps(await r.json()) : null;
-  } catch { return null; }
-}
-
-export async function revokeConnectedApp(id: string): Promise<boolean> {
-  try {
-    const r = await fetch(`${BASE}/clients/${encodeURIComponent(id)}`, { method: 'DELETE' });
-    return r.ok;
-  } catch { return false; }
-}
-
-/** The authorization request's parameters, as the app put them in the URL. */
 export function consentParams(search: string): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [key, value] of new URLSearchParams(search)) out[key] = value;

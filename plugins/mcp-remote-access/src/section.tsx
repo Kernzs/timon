@@ -1,5 +1,3 @@
-'use client';
-
 /**
  * "Timon in your other tools", in the Connectors space: the ONE address an
  * outside AI app (Claude, ChatGPT, Cursor, another agent) is given to drive
@@ -8,22 +6,13 @@
  * approves it there. Below the address, the apps already approved, each
  * revocable.
  */
-import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { createElement, useCallback, useEffect, useState, type ReactElement } from 'react';
 import { BookOpen, ChevronDown, ChevronRight, Laptop, Trash2 } from 'lucide-react';
-import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { CopyField } from '@/components/plugins-area/connectors/copy-field';
-import { MakeReachable } from '@/components/settings/devices-settings';
-import { confirmAction } from '@/components/confirm-dialog/confirm-dialog-context';
-import { useMcpTab } from '@/lib/mcp-tab-context';
-import { BRAND } from '@/lib/brand';
-import { copyToClipboard } from '@/lib/clipboard';
-import { t } from '@/lib/i18n';
-import { formatRelativeTime } from '@/lib/intl';
+import { Button, confirmAction, formatRelativeTime, t, useMcpTab } from '@timon/ui';
+import { BRAND, CopyField, copyToClipboard, MakeReachable, Tabs, TabsContent, TabsList, TabsTrigger, toast } from '@timon/system';
 import {
   fetchConnectedApps, fetchRemoteAccess, revokeConnectedApp, type ConnectedApp, type RemoteAccessAddress,
-} from '@/lib/mcp-remote-access';
+} from './api';
 
 export const REMOTE_ACCESS_DOCS_URL = `https://docs.${BRAND.domain}/usage/connect-ai-tools`;
 
