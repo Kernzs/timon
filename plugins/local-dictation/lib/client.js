@@ -212,7 +212,7 @@ function apply(ctx) {
       unstyled: true
     });
   }));
-  ctx.effect(close);
+  ctx.effect(() => close);
   ctx.slots.register(
     { slot: "dictation.engine", key: LOCAL_ENGINE_ID, dictation: createLocalDictationEngine(store) },
     scopedToPackage(PLUGIN, LocalDictationSettings)
