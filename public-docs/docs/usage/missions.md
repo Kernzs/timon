@@ -221,6 +221,8 @@ A conversation left idle for a long time (an hour by default) has its process cl
 
 To interrupt work deliberately, use the mission's stop control or `timon kill MISSION_ID`. In the chat, the send button turns into a stop square while a turn runs and the message box is empty; once you type, it sends again (your message waits for the turn) and the stop square sits just before it. Interruption does not mean the requested work was completed: check files and task status before retrying.
 
+Stopping a mission does not cancel the Kanban tasks it launched. When some are still open, Timon records them in the mission's events and in the daemon log, and the answer of `timon kill`, of the `mission_kill` tool and of `DELETE /api/missions/<id>` lists them under `orphaned_tasks` (id, title, status, agent). The tasks carry on: the next result that needs an orchestrator opens a new mission of the same agent, which takes over the series, instead of reopening the one you stopped. To keep the stopped conversation in charge, send it a message.
+
 A tool call that had not finished when its turn ended (stopped, killed, or cut by a restart) is marked **interrupted** in the conversation, with a dashed outline in the compact view of tool calls. It is not running any more, even while the next turn is being prepared.
 
 If Timon itself restarts while a turn is running (a crash, an update, the background service restarted), the mission ends as **Interrupted** and its chat shows "turn interrupted: Timon restarted". The turn is not replayed on its own, since it may already have changed files or sent messages: check what it did, then send a message to carry on. When the backend can resume its session, the conversation picks up with its context.

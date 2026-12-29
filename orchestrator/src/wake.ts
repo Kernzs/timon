@@ -640,13 +640,34 @@ function adoptSeries(messages: AgentMessageRow[], agent: string, newMissionId: s
   }
 }
 
+/** Was this pilot stopped on purpose while its tasks were still open? Not
+ *  `status` nor `interrupted_reason`: an idle reap, a closed task and a manual
+ *  stop all end as `terminated` / `killed`, and only the last one means that
+ *  nobody wants this conversation back. A message from a person reopens it. */
+function pilotStopped(missionId: string): boolean {
+  return dbApi.orphanedTasksStop(missionId) === 'terminated';
+}
+
+/** Why each pilot was last refused: every return asks again, one line is enough. */
+const pilotRefusals = new Map<string, string>();
+
+function refusePilot(missionId: string, why: string): null {
+  if (pilotRefusals.get(missionId) !== why) {
+    pilotRefusals.set(missionId, why);
+    console.warn(`[wake] pilot ${missionId.slice(0, 8)} cannot be resumed (${why}) — its series goes to the next wake mission`);
+  }
+  return null;
+}
+
 /** Id of the pilot if it can be resurrected in place (`respawnWithResume`), null
- *  otherwise. A missing session or a one-shot backend make resume
- *  impossible: then handing over the helm is the only way out. */
-function resumablePilot(pilotMissionId: string | null): string | null {
+ *  otherwise. A deliberate stop, a missing session or a one-shot backend rule
+ *  the resume out: then handing over the helm is the only way out. */
+export function resumablePilot(pilotMissionId: string | null): string | null {
   if (!pilotMissionId) return null;
   const m = dbApi.getMission(pilotMissionId);
-  if (!m?.session_id) return null;
+  if (!m) return null;
+  if (pilotStopped(m.id)) return refusePilot(m.id, 'stopped on purpose');
+  if (!m.session_id) return refusePilot(m.id, 'no session');
   try {
     // The mission's override wins: a pilot already switched onto a
     // one-shot backend is no longer resumable, whatever the agent's config says.
@@ -655,6 +676,7 @@ function resumablePilot(pilotMissionId: string | null): string | null {
   } catch {
     return null;
   }
+  pilotRefusals.delete(m.id);
   return m.id;
 }
 
@@ -713,8 +735,12 @@ async function routeToOwnerMissions(
       if (!isPinnedExchange(msg)) unrouted.push(msg);
       continue;
     }
+    // A pilot stopped on purpose is not brought back by a return of its series:
+    // the wake mission takes the helm (`adoptSeries`), as `resumablePilot` says.
+    const stoppedPilot = target && isWorkReturn(msg) && pilotStopped(target.id)
+      && workSeriesOf(msg, agent)?.pilotMissionId === target.id;
     const routable = isPinnedExchange(msg) ||
-      (target && !sameAgent(target.agent_name, agent) ? resumablePilot(target.id) !== null : resumable);
+      (target && (stoppedPilot || !sameAgent(target.agent_name, agent)) ? resumablePilot(target.id) !== null : resumable);
     if (!routable) {
       unrouted.push(msg);
       continue;
