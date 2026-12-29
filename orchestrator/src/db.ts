@@ -3468,6 +3468,9 @@ export { PIPELINES, isCodeOnlyPipeline, isSelfMergePipeline } from './pipeline-m
  *  merges the job's branch into its local target (`local-landing.ts`). */
 export const TASK_LANDINGS = ['pr', 'local'] as const;
 
+/** What a stop says of each task it leaves without a pilot. */
+export type OwnedOpenTask = Pick<TaskRow, 'id' | 'title' | 'status' | 'agent_name'>;
+
 export type TaskRow = {
   id: string;
   title: string;
@@ -5319,11 +5322,13 @@ function scanMissionEvents(missionId: string, scan: MissionEventScan): unknown[]
 const listRecentEventsStmt = db.prepare(`SELECT * FROM events ORDER BY id DESC LIMIT ?`);
 // database and SQLite does not reference across
 // an ATTACH. Last events of ONE mission,
-// newest first. Used to derive the death cause after the fact (see
+// newest first. Used to derive the death cause after the fact.
+// `orphaned_tasks` is Timon's own note about a stop: counted as the last event, it
+// would push the quota refusal that came before out of the window.
 const lastMissionEventsStmt = db.prepare(
-  `SELECT * FROM events WHERE mission_id = ? ORDER BY id DESC LIMIT ?`,
+  `SELECT * FROM events WHERE mission_id = ? AND type <> 'orphaned_tasks' ORDER BY id DESC LIMIT ?`,
 );
-// detectMissionDeathSignal): the reliable signal is in
+// (see detectMissionDeathSignal): the reliable signal is in
 // the persisted stream, not in the
 // process exit code. Date of a mission's last
 const lastMissionEventAtStmt = db.prepare(
@@ -6285,6 +6290,20 @@ const seriesOfMissionStmt = db.prepare(
 const listTasksBySeriesStmt = db.prepare(
   `SELECT * FROM tasks WHERE series_id = ? ORDER BY created_at ASC`,
 );
+// The open tasks a mission answers for. A series keeps the id of the mission that
+// opened it for life: a task another mission pilots by now is not the opener's.
+const listOpenTasksOwnedByMissionStmt = db.prepare(
+  `SELECT id, title, status, agent_name FROM tasks
+    WHERE (creator_mission_id = @id OR (creator_mission_id IS NULL AND series_id = @id))
+      AND status IN ('PENDING', 'IN_PROGRESS', 'BLOCKED')
+    ORDER BY created_at ASC`,
+);
+// Only a stop newer than the last turn counts: whoever reopened the mission since took it back.
+const orphanedTasksStopStmt = db.prepare(
+  `SELECT json_extract(e.payload, '$.mission_status') FROM events e JOIN missions m ON m.id = e.mission_id
+    WHERE e.mission_id = ? AND e.type = 'orphaned_tasks' AND e.id > COALESCE(m.turn_opened_event, -1)
+    ORDER BY e.id DESC LIMIT 1`,
+).pluck();
 const remapSeriesStmt = db.prepare(
   `UPDATE tasks SET creator_mission_id = ?, updated_at = ?
     WHERE series_id = ? AND status IN ('PENDING', 'IN_PROGRESS', 'BLOCKED')`,
@@ -8638,6 +8657,16 @@ export const dbApi = {
   /** All tasks of a series (project), oldest first. */
   listTasksBySeries(seriesId: string): TaskRow[] {
     return listTasksBySeriesStmt.all(seriesId) as TaskRow[];
+  },
+  /** Open tasks this mission pilots, oldest first: what a stop leaves without a pilot. */
+  listOpenTasksOwnedByMission(missionId: string): OwnedOpenTask[] {
+    return listOpenTasksOwnedByMissionStmt.all({ id: missionId }) as OwnedOpenTask[];
+  },
+  /** How the mission ended when a stop left open tasks behind (`orphaned_tasks` event)
+   *  and no turn opened since; null otherwise. `interrupted_reason` cannot tell: the idle
+   *  reaper records `killed` too. */
+  orphanedTasksStop(missionId: string): 'terminated' | 'failed' | null {
+    return (orphanedTasksStopStmt.get(missionId) as 'terminated' | 'failed' | undefined) ?? null;
   },
   /** Series piloted by this orchestrator mission, if it pilots one.
    *  Accepts either the series id or the current pilot's id. */
