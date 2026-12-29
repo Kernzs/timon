@@ -29,7 +29,7 @@ function importedDisplayName(sourceName, identifier) {
   return shown;
 }
 
-// node_modules/zod/v4/core/util.js
+// ../../orchestrator/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
   const numericValues = Object.values(entries).filter((v) => typeof v === "number");
   const values = Object.entries(entries).filter(([k, _]) => numericValues.indexOf(+k) === -1).map(([_, v]) => v);
@@ -333,7 +333,7 @@ function installLazyProp(inst, key, make, enumerable) {
   });
 }
 
-// node_modules/zod/v4/core/core.js
+// ../../orchestrator/node_modules/zod/v4/core/core.js
 var _a;
 var _zodDesc = { value: void 0, enumerable: false };
 var _E = "captureStackTrace" in Error ? Error : null;
@@ -445,7 +445,7 @@ function config(newConfig) {
   return globalConfig;
 }
 
-// node_modules/zod/v4/core/errors.js
+// ../../orchestrator/node_modules/zod/v4/core/errors.js
 function _getMessage() {
   const internals = this._zod;
   internals.message ?? (internals.message = JSON.stringify(internals.def, jsonStringifyReplacer, 2));
@@ -490,7 +490,7 @@ var $ZodRealError = $constructor("$ZodError", initializer, void 0, {
   Parent: Error
 });
 
-// node_modules/zod/v4/core/parse.js
+// ../../orchestrator/node_modules/zod/v4/core/parse.js
 var _parse = (_Err) => {
   const fn = (schema, value, _ctx, _params) => {
     const ctx = _ctx ? { ..._ctx, async: false } : { async: false };
@@ -561,7 +561,7 @@ var _safeParseAsync = (_Err) => async (schema, value, _ctx) => {
 };
 var safeParseAsync = /* @__PURE__ */ _safeParseAsync($ZodRealError);
 
-// node_modules/zod/v4/core/regexes.js
+// ../../orchestrator/node_modules/zod/v4/core/regexes.js
 var duration = /^P(?:(\d+W)|(?!.*W)(?=\d|T\d)(\d+Y)?(\d+M)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+([.,]\d+)?S)?)?)$/;
 var dateSource = `(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))`;
 function anchor(source) {
@@ -588,7 +588,7 @@ var anyString = /^[\s\S]{0,}$/;
 var number = /^-?\d+(?:\.\d+)?$/;
 var boolean = /^(?:true|false)$/i;
 
-// node_modules/zod/v4/core/checks.js
+// ../../orchestrator/node_modules/zod/v4/core/checks.js
 var $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
   var _a3;
   inst._zod ?? (inst._zod = {});
@@ -795,14 +795,14 @@ var $ZodCheckRegex = /* @__PURE__ */ $constructor("$ZodCheckRegex", (inst, def) 
   };
 });
 
-// node_modules/zod/v4/core/versions.js
+// ../../orchestrator/node_modules/zod/v4/core/versions.js
 var version = {
   major: 4,
   minor: 6,
   patch: 7
 };
 
-// node_modules/zod/v4/core/schemas.js
+// ../../orchestrator/node_modules/zod/v4/core/schemas.js
 var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
   var _a3;
   inst ?? (inst = {});
@@ -1708,7 +1708,7 @@ function handleRefineResult(result, payload, input, inst) {
   }
 }
 
-// node_modules/zod/v4/core/api.js
+// ../../orchestrator/node_modules/zod/v4/core/api.js
 function snapshotChecks(def) {
   if (def.checks)
     def.checks = [...def.checks];
@@ -1845,7 +1845,7 @@ function _refine(Class, fn, _params) {
   return schema;
 }
 
-// node_modules/zod/v4/mini/schemas.js
+// ../../orchestrator/node_modules/zod/v4/mini/schemas.js
 var ZodMiniType = /* @__PURE__ */ $constructor("ZodMiniType", (inst, def) => {
   if (!inst._zod)
     throw new Error("Uninitialized schema in ZodMiniType.");
@@ -2077,7 +2077,7 @@ function refine(fn, _params = {}) {
   return _refine(ZodMiniCustom, fn, _params);
 }
 
-// node_modules/zod/v4/mini/iso.js
+// ../../orchestrator/node_modules/zod/v4/mini/iso.js
 var iso_exports = {};
 __export(iso_exports, {
   ZodMiniISODate: () => ZodMiniISODate,
@@ -2772,7 +2772,7 @@ function parseManifestText(text) {
 // src/pack.ts
 import { createHash as createHash4 } from "node:crypto";
 
-// node_modules/fflate/esm/index.mjs
+// ../../app/node_modules/fflate/esm/index.mjs
 import { createRequire } from "node:module";
 var require2 = createRequire("/");
 var _a2;
@@ -2980,13 +2980,12 @@ var ec = [
   // determined by compression function
   "no callback",
   "invalid UTF-8 data",
-  "invalid extra field",
+  "extra field too long",
   "date not in range 1980-2099",
   "filename too long",
   "stream finishing",
-  "invalid zip data",
+  "invalid zip data"
   // determined by unknown compression method
-  "comment too long"
 ];
 var err = function(ind, msg, nt) {
   var e = new Error(msg || ec[ind]);
@@ -2998,12 +2997,12 @@ var err = function(ind, msg, nt) {
   return e;
 };
 var inflt = function(dat, st, buf, dict) {
-  var sl = dat.length, dl = dict ? dict.length : 0, tbts = sl * 8;
-  var noBuf = !buf, fst = st.i;
-  var resize = noBuf || fst != 2;
-  var final = st.f || 0, pos = st.p || 0, bt = st.b || 0, lm = st.l, dm = st.d, lbt = st.m, dbt = st.n;
-  if (!sl || final && !lm)
-    return noBuf ? new u8(0) : buf.subarray(0, st.b || 0);
+  var sl = dat.length, dl = dict ? dict.length : 0;
+  if (!sl || st.f && !st.l)
+    return buf || new u8(0);
+  var noBuf = !buf;
+  var resize = noBuf || st.i != 2;
+  var noSt = st.i;
   if (noBuf)
     buf = new u8(sl * 3);
   var cbuf = function(l2) {
@@ -3014,6 +3013,8 @@ var inflt = function(dat, st, buf, dict) {
       buf = nbuf;
     }
   };
+  var final = st.f || 0, pos = st.p || 0, bt = st.b || 0, lm = st.l, dm = st.d, lbt = st.m, dbt = st.n;
+  var tbts = sl * 8;
   do {
     if (!lm) {
       final = bits(dat, pos, 1);
@@ -3022,13 +3023,13 @@ var inflt = function(dat, st, buf, dict) {
       if (!type) {
         var s = shft(pos) + 4, l = dat[s - 4] | dat[s - 3] << 8, t = s + l;
         if (t > sl) {
-          if (fst)
+          if (noSt)
             err(0);
           break;
         }
         if (resize)
           cbuf(bt + l);
-        buf.set(dat.subarray(s, Math.min(t, s + buf.length - bt)), bt);
+        buf.set(dat.subarray(s, t), bt);
         st.b = bt += l, st.p = pos = t * 8, st.f = final;
         continue;
       } else if (type == 1)
@@ -3071,7 +3072,7 @@ var inflt = function(dat, st, buf, dict) {
       } else
         err(1);
       if (pos > tbts) {
-        if (fst)
+        if (noSt)
           err(0);
         break;
       }
@@ -3084,7 +3085,7 @@ var inflt = function(dat, st, buf, dict) {
       var c = lm[bits16(dat, pos) & lms], sym = c >> 4;
       pos += c & 15;
       if (pos > tbts) {
-        if (fst)
+        if (noSt)
           err(0);
         break;
       }
@@ -3112,7 +3113,7 @@ var inflt = function(dat, st, buf, dict) {
           dt += bits16(dat, pos) & (1 << b) - 1, pos += b;
         }
         if (pos > tbts) {
-          if (fst)
+          if (noSt)
             err(0);
           break;
         }
@@ -3133,7 +3134,7 @@ var inflt = function(dat, st, buf, dict) {
     st.l = lm, st.p = lpos, st.b = bt, st.f = final;
     if (lm)
       final = 1, st.m = lbt, st.d = dm, st.n = dbt;
-  } while (!final && (resize || bt < buf.length));
+  } while (!final);
   return bt != buf.length && noBuf ? slc(buf, 0, bt) : buf.subarray(0, bt);
 };
 var wbits = function(d, p, v) {
@@ -3157,10 +3158,11 @@ var hTree = function(d, mb) {
   }
   var s = t.length;
   var t2 = t.slice();
-  if (s <= 1) {
-    var c = s && t[0].s;
-    var v = new u8(c + 1);
-    v[c] = 1;
+  if (!s)
+    return { t: et, l: 0 };
+  if (s == 1) {
+    var v = new u8(t[0].s + 1);
+    v[t[0].s] = 1;
     return { t: v, l: 1 };
   }
   t.sort(function(a, b) {
@@ -3261,7 +3263,7 @@ var clen = function(cf, cl) {
 var wfblk = function(out, pos, dat) {
   var s = dat.length;
   var o = shft(pos + 2);
-  out[o] = s;
+  out[o] = s & 255;
   out[o + 1] = s >> 8;
   out[o + 2] = out[o] ^ 255;
   out[o + 3] = out[o + 1] ^ 255;
@@ -3336,11 +3338,11 @@ var wblk = function(dat, out, final, syms, lf, df, eb, li, bs, bl, p) {
 var deo = /* @__PURE__ */ new i32([65540, 131080, 131088, 131104, 262176, 1048704, 1048832, 2114560, 2117632]);
 var et = /* @__PURE__ */ new u8(0);
 var dflt = function(dat, lvl, plvl, pre, post, st) {
-  var s = st.z == null ? dat.length : st.z;
+  var s = st.z || dat.length;
   var o = new u8(pre + s + 5 * (1 + Math.ceil(s / 7e3)) + post);
   var w = o.subarray(pre, o.length - post);
   var lst = st.l;
-  var pos = (st.r || 0) & 7, wi = st.w || 0;
+  var pos = (st.r || 0) & 7;
   if (lvl) {
     if (pos)
       w[0] = st.r >> 3;
@@ -3354,7 +3356,7 @@ var dflt = function(dat, lvl, plvl, pre, post, st) {
     };
     var syms = new i32(25e3);
     var lf = new u16(288), df = new u16(32);
-    var lc_1 = 0, eb = 0, i2 = st.i || 0, li = 0, bs = wi;
+    var lc_1 = 0, eb = 0, i2 = st.i || 0, li = 0, wi = st.w || 0, bs = 0;
     for (; i2 + 2 < s; ++i2) {
       var hv = hsh(i2);
       var imod = i2 & 32767, pimod = head[hv];
@@ -3421,11 +3423,10 @@ var dflt = function(dat, lvl, plvl, pre, post, st) {
     if (!lst) {
       st.r = pos & 7 | w[pos / 8 | 0] << 3;
       pos -= 7;
-      st.h = head, st.p = prev, st.i = i2;
+      st.h = head, st.p = prev, st.i = i2, st.w = wi;
     }
   } else {
-    var z = Math.max(s, wi + lst);
-    for (var i2 = wi; i2 < z; i2 += 65535) {
+    for (var i2 = st.w || 0; i2 < s + lst; i2 += 65535) {
       var e = i2 + 65535;
       if (e >= s) {
         w[pos / 8 | 0] = lst;
@@ -3487,10 +3488,6 @@ var wbytes = function(d, b, v) {
   for (; v; ++b)
     d[b] = v, v >>>= 8;
 };
-var wbytes8 = function(d, b, v) {
-  for (; v; ++b)
-    v -= d[b] = v % 256, v /= 256;
-};
 function deflateSync(data, opts) {
   return dopt(data, opts || {}, 0, 0);
 }
@@ -3523,13 +3520,7 @@ var Inflate = /* @__PURE__ */ (function() {
     var bts = this.s.b;
     var dt = inflt(this.p, this.s, this.o);
     this.ondata(slc(dt, bts, this.s.b), this.d);
-    this.o = new u8(dt.buffer, dt.byteOffset);
-    if (this.s.b > 262144) {
-      var w = this.o.subarray(this.s.b - 32768, this.s.b);
-      if (this.o.length > 1048575)
-        this.o = new u8(524288);
-      this.o.set(w), this.s.b = 32768;
-    }
+    this.o = slc(dt, this.s.b - 32768), this.s.b = this.o.length;
     this.p = slc(this.p, this.s.p / 8 | 0), this.s.p &= 7;
   };
   Inflate2.prototype.push = function(chunk, final) {
@@ -3585,7 +3576,7 @@ function strToU8(str4, latin1) {
     else if (c < 2048)
       w(192 | c >> 6), w(128 | c & 63);
     else if (c > 55295 && c < 57344)
-      c = 65536 + ((c & 1023) << 10) | str4.charCodeAt(++i2) & 1023, w(240 | c >> 18), w(128 | c >> 12 & 63), w(128 | c >> 6 & 63), w(128 | c & 63);
+      c = 65536 + (c & 1023 << 10) | str4.charCodeAt(++i2) & 1023, w(240 | c >> 18), w(128 | c >> 12 & 63), w(128 | c >> 6 & 63), w(128 | c & 63);
     else
       w(224 | c >> 12), w(128 | c >> 6 & 63), w(128 | c & 63);
   }
@@ -3596,84 +3587,53 @@ var exfl = function(ex) {
   if (ex) {
     for (var k in ex) {
       var l = ex[k].length;
+      if (l > 65535)
+        err(9);
       le += l + 4;
     }
   }
-  if (le > 65535)
-    err(9);
   return le;
 };
-var z64es = function(su, sc, lh) {
-  return Math.max(su, sc, lh) > 4294967295 ? lh < 0 ? 20 : 28 : 0;
-};
 var wzh = function(d, b, f, fn, u, c, ce, co) {
-  var fl2 = fn.length, col = co && co.length;
-  var ex = f.extra, su = f.size;
-  if (ex && ex[1])
-    err(9);
-  wbytes(d, b, ce >= 0 ? 33639248 : 67324752), b += 4;
-  if (ce >= 0)
+  var fl2 = fn.length, ex = f.extra, col = co && co.length;
+  var exl = exfl(ex);
+  wbytes(d, b, ce != null ? 33639248 : 67324752), b += 4;
+  if (ce != null)
     d[b++] = 20, d[b++] = f.os;
   d[b] = 20, b += 2;
   d[b++] = f.flag << 1 | (c < 0 && 8), d[b++] = u && 8;
-  d[b++] = f.compression, d[b++] = f.compression >> 8;
+  d[b++] = f.compression & 255, d[b++] = f.compression >> 8;
   var dt = new Date(f.mtime == null ? Date.now() : f.mtime), y = dt.getFullYear() - 1980;
   if (y < 0 || y > 119)
     err(10);
   wbytes(d, b, y << 25 | dt.getMonth() + 1 << 21 | dt.getDate() << 16 | dt.getHours() << 11 | dt.getMinutes() << 5 | dt.getSeconds() >> 1), b += 4;
-  if (c >= 0) {
-    var z64s = z64es(su, c, ce);
-    if (z64s) {
-      var z64e = new u8(z64s - 4);
-      ex = mrg(ex || {}, { 1: z64e });
-      wbytes8(z64e, 0, su);
-      wbytes8(z64e, 8, c);
-      if (ce >= 0) {
-        wbytes8(z64e, 16, ce);
-        ce = 4294967295;
-      }
-      su = c = 4294967295;
-    }
+  if (c != -1) {
     wbytes(d, b, f.crc);
-    wbytes(d, b + 4, c);
-    wbytes(d, b + 8, su);
+    wbytes(d, b + 4, c < 0 ? -c - 2 : c);
+    wbytes(d, b + 8, f.size);
   }
   wbytes(d, b + 12, fl2);
-  wbytes(d, b + 14, exfl(ex)), b += 16;
-  if (ce >= 0) {
+  wbytes(d, b + 14, exl), b += 16;
+  if (ce != null) {
     wbytes(d, b, col);
     wbytes(d, b + 6, f.attrs);
     wbytes(d, b + 10, ce), b += 14;
   }
   d.set(fn, b);
   b += fl2;
-  for (var k in ex) {
-    var exf = ex[k], l = exf.length;
-    wbytes(d, b, +k);
-    wbytes(d, b + 2, l);
-    d.set(exf, b + 4), b += 4 + l;
+  if (exl) {
+    for (var k in ex) {
+      var exf = ex[k], l = exf.length;
+      wbytes(d, b, +k);
+      wbytes(d, b + 2, l);
+      d.set(exf, b + 4), b += 4 + l;
+    }
   }
   if (col)
     d.set(co, b), b += col;
   return b;
 };
-var zfl = function(c, e) {
-  return c > 65535 || e > 4294967295 ? 98 : 22;
-};
-var wzf = function(o, b, p, c, d, e) {
-  if (c > 65535 || e > 4294967295) {
-    wbytes(o, b, 101075792);
-    o[b + 4] = 44;
-    o[b + 12] = o[b + 14] = 45;
-    wbytes8(o, b + 24, c);
-    wbytes8(o, b + 32, c);
-    wbytes8(o, b + 40, d);
-    wbytes8(o, b + 48, e);
-    wbytes(o, b + 56, 117853008);
-    wbytes8(o, b + 64, b + p);
-    o[b + 72] = 1;
-    c = 65535, d = e = 4294967295, b += 76;
-  }
+var wzf = function(o, b, c, d, e) {
   wbytes(o, b, 101010256);
   wbytes(o, b + 8, c);
   wbytes(o, b + 10, c);
@@ -3683,7 +3643,7 @@ var wzf = function(o, b, p, c, d, e) {
 function zipSync(data, opts) {
   if (!opts)
     opts = {};
-  var r = /* @__PURE__ */ Object.create(null);
+  var r = {};
   var files = [];
   fltn(data, "", r, opts);
   var o = 0;
@@ -3692,12 +3652,10 @@ function zipSync(data, opts) {
     var _a3 = r[fn], file = _a3[0], p = _a3[1];
     var compression = p.level == 0 ? 0 : 8;
     var f = strToU8(fn), s = f.length;
-    var com = p.comment, m = com && strToU8(com), ms = m ? m.length : 0;
+    var com = p.comment, m = com && strToU8(com), ms = m && m.length;
     var exl = exfl(p.extra);
     if (s > 65535)
       err(11);
-    if (ms > 65535)
-      err(15);
     var d = compression ? deflateSync(file, p) : file, l = d.length;
     var c = crc();
     c.p(file);
@@ -3711,17 +3669,18 @@ function zipSync(data, opts) {
       o,
       compression
     }));
-    var linc = 30 + s + exl + z64es(file.length, l, -1) + l;
-    tot += linc + 46 + s + exl + z64es(file.length, l, o) + ms;
-    o += linc;
+    o += 30 + s + exl + l;
+    tot += 76 + 2 * (s + exl) + (ms || 0) + l;
   }
-  var out = new u8(tot + zfl(files.length, o)), oe = o, cdl = tot - o;
+  var out = new u8(tot + 22), oe = o, cdl = tot - o;
   for (var i2 = 0; i2 < files.length; ++i2) {
     var f = files[i2];
-    out.set(f.c, wzh(out, f.o, f, f.f, f.u, f.c.length, -1));
-    o = wzh(out, o, f, f.f, f.u, f.c.length, f.o, f.m);
+    wzh(out, f.o, f, f.f, f.u, f.c.length);
+    var badd = 30 + f.f.length + exfl(f.extra);
+    out.set(f.c, f.o + badd);
+    wzh(out, o, f, f.f, f.u, f.c.length, f.o, f.m), o += 16 + badd + (f.m ? f.m.length : 0);
   }
-  wzf(out, o, 0, files.length, cdl, oe);
+  wzf(out, o, files.length, cdl, oe);
   return out;
 }
 
@@ -5695,7 +5654,7 @@ function listNames(names, max2 = 10) {
   return names.slice(0, max2).join(", ") + (names.length > max2 ? ", …" : "");
 }
 
-// node_modules/js-yaml/dist/js-yaml.mjs
+// ../../orchestrator/node_modules/js-yaml/dist/js-yaml.mjs
 var NOT_RESOLVED = /* @__PURE__ */ Symbol("NOT_RESOLVED");
 function defineScalarTag(tagName, options) {
   return {
@@ -5705,7 +5664,6 @@ function defineScalarTag(tagName, options) {
     matchByTagPrefix: options.matchByTagPrefix ?? false,
     implicitFirstChars: options.implicitFirstChars ?? null,
     resolve: options.resolve,
-    checkPattern: options.checkPattern ?? ((source) => options.resolve(source, false, tagName) !== NOT_RESOLVED),
     identify: options.identify,
     represent: options.represent ?? ((data) => String(data)),
     representTagName: options.representTagName ?? (() => tagName)
@@ -5905,13 +5863,10 @@ function parseYamlInteger$2(source) {
   if (value.startsWith("0x")) return sign * parseInt(value.slice(2), 16);
   return sign * parseInt(value, 10);
 }
-function checkYamlInteger$2(source) {
-  return YAML_INTEGER_IMPLICIT_PATTERN$1.test(source);
-}
 function resolveYamlInteger$2(source, isExplicit) {
   if (isExplicit) {
     if (!YAML_INTEGER_EXPLICIT_PATTERN$1.test(source)) return NOT_RESOLVED;
-  } else if (!checkYamlInteger$2(source)) return NOT_RESOLVED;
+  } else if (!YAML_INTEGER_IMPLICIT_PATTERN$1.test(source)) return NOT_RESOLVED;
   const result = parseYamlInteger$2(source);
   return Number.isFinite(result) ? result : NOT_RESOLVED;
 }
@@ -5923,7 +5878,6 @@ var intCoreTag = defineScalarTag("tag:yaml.org,2002:int", {
     ..."0123456789"
   ],
   resolve: resolveYamlInteger$2,
-  checkPattern: checkYamlInteger$2,
   identify: (object2) => Number.isInteger(object2) && !Object.is(object2, -0) && object2.toString(10).indexOf("e") < 0,
   represent: (object2) => object2.toString(10)
 });
@@ -5941,13 +5895,10 @@ function parseYamlInteger$1(source) {
   if (value.startsWith("0x")) return sign * parseInt(value.slice(2), 16);
   return sign * parseInt(value, 10);
 }
-function checkYamlInteger$1(source) {
-  return YAML_INTEGER_IMPLICIT_PATTERN.test(source);
-}
 function resolveYamlInteger$1(source, isExplicit) {
   if (isExplicit) {
     if (!YAML_INTEGER_EXPLICIT_PATTERN.test(source)) return NOT_RESOLVED;
-  } else if (!checkYamlInteger$1(source)) return NOT_RESOLVED;
+  } else if (!YAML_INTEGER_IMPLICIT_PATTERN.test(source)) return NOT_RESOLVED;
   const result = parseYamlInteger$1(source);
   return Number.isFinite(result) ? result : NOT_RESOLVED;
 }
@@ -5955,7 +5906,6 @@ var intJsonTag = defineScalarTag("tag:yaml.org,2002:int", {
   implicit: true,
   implicitFirstChars: ["-", ..."0123456789"],
   resolve: resolveYamlInteger$1,
-  checkPattern: checkYamlInteger$1,
   identify: (object2) => Number.isInteger(object2) && !Object.is(object2, -0) && object2.toString(10).indexOf("e") < 0,
   represent: (object2) => object2.toString(10)
 });
@@ -5977,11 +5927,8 @@ function parseYamlInteger(source) {
   if (value !== "0" && value[0] === "0") return sign * parseInt(value, 8);
   return sign * parseInt(value, 10);
 }
-function checkYamlInteger(source) {
-  return YAML_INTEGER_PATTERN.test(source);
-}
 function resolveYamlInteger(source) {
-  if (!checkYamlInteger(source)) return NOT_RESOLVED;
+  if (!YAML_INTEGER_PATTERN.test(source)) return NOT_RESOLVED;
   const result = parseYamlInteger(source);
   return Number.isFinite(result) ? result : NOT_RESOLVED;
 }
@@ -5993,17 +5940,13 @@ var intYaml11Tag = defineScalarTag("tag:yaml.org,2002:int", {
     ..."0123456789"
   ],
   resolve: resolveYamlInteger,
-  checkPattern: checkYamlInteger,
   identify: (object2) => Number.isInteger(object2) && !Object.is(object2, -0) && object2.toString(10).indexOf("e") < 0,
   represent: (object2) => object2.toString(10)
 });
 var YAML_FLOAT_PATTERN$1 = /* @__PURE__ */ new RegExp("^(?:[-+]?[0-9]+(?:\\.[0-9]*)?(?:[eE][-+]?[0-9]+)?|[-+]?\\.[0-9]+(?:[eE][-+]?[0-9]+)?|[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$");
 var YAML_FLOAT_SPECIAL_PATTERN$1 = /* @__PURE__ */ new RegExp("^(?:[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$");
-function checkYamlFloat$2(source) {
-  return YAML_FLOAT_PATTERN$1.test(source);
-}
 function resolveYamlFloat$2(source) {
-  if (!checkYamlFloat$2(source)) return NOT_RESOLVED;
+  if (!YAML_FLOAT_PATTERN$1.test(source)) return NOT_RESOLVED;
   let value = source.toLowerCase();
   const sign = value[0] === "-" ? -1 : 1;
   if ("+-".includes(value[0])) value = value.slice(1);
@@ -6030,15 +5973,11 @@ var floatCoreTag = defineScalarTag("tag:yaml.org,2002:float", {
     ..."0123456789"
   ],
   resolve: resolveYamlFloat$2,
-  checkPattern: checkYamlFloat$2,
   identify: (object2) => typeof object2 === "number" && (!Number.isInteger(object2) || Object.is(object2, -0) || object2.toString(10).indexOf("e") >= 0),
   represent: representYamlFloat$2
 });
 var YAML_FLOAT_IMPLICIT_PATTERN = /* @__PURE__ */ new RegExp("^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]*)?(?:[eE][-+]?[0-9]+)?$");
 var YAML_FLOAT_EXPLICIT_PATTERN = /* @__PURE__ */ new RegExp("^(?:[-+]?[0-9]+(?:\\.[0-9]*)?(?:[eE][-+]?[0-9]+)?|[-+]?\\.[0-9]+(?:[eE][-+]?[0-9]+)?|[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$");
-function checkYamlFloat$1(source) {
-  return YAML_FLOAT_IMPLICIT_PATTERN.test(source);
-}
 function resolveYamlFloat$1(source, isExplicit) {
   if (isExplicit) {
     if (!YAML_FLOAT_EXPLICIT_PATTERN.test(source)) return NOT_RESOLVED;
@@ -6050,7 +5989,7 @@ function resolveYamlFloat$1(source, isExplicit) {
     const result2 = sign * parseFloat(value);
     return Number.isFinite(result2) ? result2 : NOT_RESOLVED;
   }
-  if (!checkYamlFloat$1(source)) return NOT_RESOLVED;
+  if (!YAML_FLOAT_IMPLICIT_PATTERN.test(source)) return NOT_RESOLVED;
   const result = Number(source);
   if (Number.isFinite(result)) return result;
   return NOT_RESOLVED;
@@ -6067,17 +6006,13 @@ var floatJsonTag = defineScalarTag("tag:yaml.org,2002:float", {
   implicit: true,
   implicitFirstChars: ["-", ..."0123456789"],
   resolve: resolveYamlFloat$1,
-  checkPattern: checkYamlFloat$1,
   identify: (object2) => typeof object2 === "number" && (!Number.isInteger(object2) || Object.is(object2, -0) || object2.toString(10).indexOf("e") >= 0),
   represent: representYamlFloat$1
 });
 var YAML_FLOAT_PATTERN = /* @__PURE__ */ new RegExp("^(?:[-+]?(?:(?:[0-9][0-9_]*)?\\.[0-9_]*)(?:[eE][-+][0-9]+)?|[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\\.[0-9_]*|[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$");
 var YAML_FLOAT_SPECIAL_PATTERN = /* @__PURE__ */ new RegExp("^(?:[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$");
-function checkYamlFloat(source) {
-  return YAML_FLOAT_PATTERN.test(source);
-}
 function resolveYamlFloat(source) {
-  if (!checkYamlFloat(source)) return NOT_RESOLVED;
+  if (!YAML_FLOAT_PATTERN.test(source)) return NOT_RESOLVED;
   let value = source.toLowerCase().replace(/_/g, "");
   const sign = value[0] === "-" ? -1 : 1;
   if ("+-".includes(value[0])) value = value.slice(1);
@@ -6108,7 +6043,6 @@ var floatYaml11Tag = defineScalarTag("tag:yaml.org,2002:float", {
     ..."0123456789"
   ],
   resolve: resolveYamlFloat,
-  checkPattern: checkYamlFloat,
   identify: (object2) => typeof object2 === "number" && (!Number.isInteger(object2) || Object.is(object2, -0) || object2.toString(10).indexOf("e") >= 0),
   represent: representYamlFloat
 });
@@ -6147,9 +6081,6 @@ function makeUtcDate(year, month, day, hour = 0, minute = 0, second = 0, fractio
   date3.setUTCFullYear(year, month, day);
   return date3;
 }
-function checkYamlTimestamp(source) {
-  return YAML_DATE_REGEXP.test(source) || YAML_TIMESTAMP_REGEXP.test(source);
-}
 function resolveYamlTimestamp(source) {
   let match = YAML_DATE_REGEXP.exec(source);
   if (match === null) match = YAML_TIMESTAMP_REGEXP.exec(source);
@@ -6187,12 +6118,7 @@ var timestampTag = defineScalarTag("tag:yaml.org,2002:timestamp", {
   implicit: true,
   implicitFirstChars: [..."0123456789"],
   resolve: resolveYamlTimestamp,
-  checkPattern: checkYamlTimestamp,
-  identify: (object2) => {
-    if (!(object2 instanceof Date)) return false;
-    const year = object2.getUTCFullYear();
-    return year >= 0 && year <= 9999;
-  },
+  identify: (object2) => object2 instanceof Date,
   represent: (object2) => object2.toISOString()
 });
 var seqTag = defineSequenceTag("tag:yaml.org,2002:seq", {
@@ -6385,6 +6311,7 @@ var Schema = class Schema2 {
         case "mapping":
           if (tag.matchByTagPrefix) prefix.mapping.push(tag);
           else exact.mapping[tag.tagName] = tag;
+          break;
       }
     }
     const implicitScalarAnyFirstChar = implicitScalarTags.filter((tag) => tag.implicitFirstChars === null);
@@ -6438,12 +6365,6 @@ var Schema = class Schema2 {
       tag
     };
   }
-  /** @internal */
-  checkImplicitScalarTag(source) {
-    const candidates = this.implicitScalarByFirstChar.get(source.charAt(0)) ?? this.implicitScalarAnyFirstChar;
-    for (const tag of candidates) if (tag.checkPattern(source)) return tag;
-    return this.defaultScalarTag;
-  }
   /**
   * Creates a new schema with the specified tags added. If a tag already
   * exists, it is replaced by the specified tag.
@@ -6496,10 +6417,16 @@ var YAML11_SCHEMA = new Schema([
 ]);
 var DUMP_SCHEMA = YAML11_SCHEMA.withTags({
   ...intYaml11Tag,
-  checkPattern: (source) => intYaml11Tag.checkPattern(source) || intCoreTag.checkPattern(source)
+  resolve: (source, isExplicit, tagName) => {
+    const result = intYaml11Tag.resolve(source, isExplicit, tagName);
+    return result === NOT_RESOLVED ? intCoreTag.resolve(source, isExplicit, tagName) : result;
+  }
 }, {
   ...floatYaml11Tag,
-  checkPattern: (source) => floatYaml11Tag.checkPattern(source) || floatCoreTag.checkPattern(source)
+  resolve: (source, isExplicit, tagName) => {
+    const result = floatYaml11Tag.resolve(source, isExplicit, tagName);
+    return result === NOT_RESOLVED ? floatCoreTag.resolve(source, isExplicit, tagName) : result;
+  }
 });
 var realMapTag = defineMappingTag("tag:yaml.org,2002:map", {
   create: () => /* @__PURE__ */ new Map(),
@@ -6519,34 +6446,16 @@ var realMapTag = defineMappingTag("tag:yaml.org,2002:map", {
     return map;
   }
 });
-var MAX_SEQ_KEY_ITEMS = 20;
-var MAX_SEQ_KEY_LENGTH = 256;
 function normalizeKey(key) {
   if (Array.isArray(key)) {
-    let result = "";
-    for (let index = 0; index < key.length; index++) {
-      if (index === MAX_SEQ_KEY_ITEMS || result.length === MAX_SEQ_KEY_LENGTH) return result + "...";
-      let item = key[index];
-      if (Array.isArray(item)) return null;
-      if (index > 0) result += ",";
-      const remaining = MAX_SEQ_KEY_LENGTH - result.length;
-      if (item === null || item === void 0) item = "";
-      else if (typeof item === "object") {
-        const cls = Object.prototype.toString.call(item);
-        if (cls === "[object Object]") item = "[object Object]";
-        else if (cls === "[object Uint8Array]") item = "[Binary]";
-      }
-      const part = String(item);
-      if (part.length > remaining) return result + part.slice(0, remaining) + "...";
-      result += part;
+    const array2 = Array.prototype.slice.call(key);
+    for (let index = 0; index < array2.length; index++) {
+      if (Array.isArray(array2[index])) return null;
+      if (typeof array2[index] === "object" && Object.prototype.toString.call(array2[index]) === "[object Object]") array2[index] = "[object Object]";
     }
-    return result;
+    return String(array2);
   }
-  if (typeof key === "object" && key !== null) {
-    const cls = Object.prototype.toString.call(key);
-    if (cls === "[object Object]") return "[object Object]";
-    if (cls === "[object Uint8Array]") return null;
-  }
+  if (typeof key === "object" && Object.prototype.toString.call(key) === "[object Object]") return "[object Object]";
   return String(key);
 }
 var legacyMapTag = defineMappingTag("tag:yaml.org,2002:map", {
@@ -6559,7 +6468,7 @@ var legacyMapTag = defineMappingTag("tag:yaml.org,2002:map", {
   },
   addPair: (container, key, value) => {
     const normalizedKey = normalizeKey(key);
-    if (normalizedKey === null) return Array.isArray(key) ? "nested arrays are not supported inside keys" : "binary keys are not supported";
+    if (normalizedKey === null) return "nested arrays are not supported inside keys";
     if (normalizedKey === "__proto__") Object.defineProperty(container, normalizedKey, {
       value,
       enumerable: true,
@@ -6912,17 +6821,16 @@ function getBlockValue(input, start, end, indent, chomping, folded) {
     }
     const content = line.slice(textIndent);
     const first = content.charCodeAt(0);
-    if (folded) {
-      if (first === 32 || first === 9) {
-        atMoreIndented = true;
-        result += "\n".repeat(didReadContent ? 1 + emptyLines : emptyLines);
-      } else if (atMoreIndented) {
-        atMoreIndented = false;
-        result += "\n".repeat(emptyLines + 1);
-      } else if (emptyLines === 0) {
-        if (didReadContent) result += " ";
-      } else result += "\n".repeat(emptyLines);
-    } else result += "\n".repeat(didReadContent ? 1 + emptyLines : emptyLines);
+    if (folded) if (first === 32 || first === 9) {
+      atMoreIndented = true;
+      result += "\n".repeat(didReadContent ? 1 + emptyLines : emptyLines);
+    } else if (atMoreIndented) {
+      atMoreIndented = false;
+      result += "\n".repeat(emptyLines + 1);
+    } else if (emptyLines === 0) {
+      if (didReadContent) result += " ";
+    } else result += "\n".repeat(emptyLines);
+    else result += "\n".repeat(didReadContent ? 1 + emptyLines : emptyLines);
     result += content;
     didReadContent = true;
     emptyLines = 0;
@@ -6954,39 +6862,12 @@ var DEFAULT_TAG_HANDLERS = Object.assign(/* @__PURE__ */ Object.create(null), {
   "!": "!",
   "!!": "tag:yaml.org,2002:"
 });
-var TAG_SUFFIX_CHARS = "-#;/?:@&=+$_.~*'()";
-var TAG_URI_CHARS = TAG_SUFFIX_CHARS + "!,[]";
-function tagPercentDecode(source) {
-  let result = "";
-  let index = 0;
-  while (index < source.length) {
-    if (source.charCodeAt(index) !== 37) {
-      result += source[index++];
-      continue;
-    }
-    let ch = parseInt(source.slice(index + 1, index + 3), 16);
-    index += 3;
-    if (ch >= 192) {
-      let remaining = ch < 224 ? 1 : ch < 240 ? 2 : 3;
-      ch &= (1 << 6 - remaining) - 1;
-      while (remaining-- > 0) {
-        ch = ch << 6 | parseInt(source.slice(index + 1, index + 3), 16) & 63;
-        index += 3;
-      }
-    }
-    if (ch < 65536) result += String.fromCharCode(ch);
-    else {
-      ch -= 65536;
-      result += String.fromCharCode(55296 | ch >> 10, 56320 | ch & 1023);
-    }
-  }
-  return result;
-}
 function tagNameFull(rawTag, tagHandlers) {
-  if (rawTag.startsWith("!<") && rawTag.endsWith(">")) return tagPercentDecode(rawTag.slice(2, -1));
+  if (rawTag.startsWith("!<") && rawTag.endsWith(">")) return decodeURIComponent(rawTag.slice(2, -1));
   const handleEnd = rawTag.indexOf("!", 1);
   const handle = handleEnd === -1 ? "!" : rawTag.slice(0, handleEnd + 1);
-  return tagPercentDecode(tagHandlers?.[handle] ?? DEFAULT_TAG_HANDLERS[handle] ?? handle) + tagPercentDecode(rawTag.slice(handle.length));
+  const prefix = tagHandlers?.[handle] ?? DEFAULT_TAG_HANDLERS[handle] ?? handle;
+  return decodeURIComponent(prefix) + decodeURIComponent(rawTag.slice(handle.length));
 }
 var NO_RANGE$2 = -1;
 var MERGE_TAG_NAME = "tag:yaml.org,2002:merge";
@@ -7449,11 +7330,7 @@ function skipUntilLineEnd(state) {
   while (ch !== 0 && !isEol(ch)) ch = state.input.charCodeAt(++state.position);
 }
 function checkPrintable(state, start, end) {
-  const match = PATTERN_NON_PRINTABLE.exec(state.input.slice(start, end));
-  if (match !== null) {
-    state.position = start + match.index + match[0].length - 1;
-    throwError(state, "the stream contains non-printable characters");
-  }
+  if (PATTERN_NON_PRINTABLE.test(state.input.slice(start, end))) throwError(state, "the stream contains non-printable characters");
 }
 function readTagProperty(state, props, inFlow) {
   if (state.input.charCodeAt(state.position) !== 33) return false;
@@ -7480,14 +7357,12 @@ function readTagProperty(state, props, inFlow) {
     state.position++;
   } else {
     while (ch !== 0 && !isWsOrEol(ch) && !(inFlow && isFlowIndicator(ch))) {
-      if (ch === 33) {
-        if (!isNamed) {
-          tagHandle = state.input.slice(suffixStart - 1, state.position + 1);
-          if (!PATTERN_TAG_HANDLE.test(tagHandle)) throwError(state, "named tag handle cannot contain such characters");
-          isNamed = true;
-          suffixStart = state.position + 1;
-        } else throwError(state, "tag suffix cannot contain exclamation marks");
-      }
+      if (ch === 33) if (!isNamed) {
+        tagHandle = state.input.slice(suffixStart - 1, state.position + 1);
+        if (!PATTERN_TAG_HANDLE.test(tagHandle)) throwError(state, "named tag handle cannot contain such characters");
+        isNamed = true;
+        suffixStart = state.position + 1;
+      } else throwError(state, "tag suffix cannot contain exclamation marks");
       ch = state.input.charCodeAt(++state.position);
     }
     tagName = state.input.slice(suffixStart, state.position);
@@ -7566,23 +7441,15 @@ function readDoubleQuotedScalar(state, nodeIndent, props) {
     }
     if (ch === 92) {
       simple = false;
-      const escapeStart = state.position;
       const escaped = state.input.charCodeAt(++state.position);
       if (isEol(escaped)) readFlowScalarBreak(state, nodeIndent);
       else if (isSimpleEscape(escaped)) state.position++;
       else {
         let hexLength = escapedHexLen(escaped);
-        let codePoint = 0;
         if (hexLength === 0) throwError(state, "unknown escape sequence");
         while (hexLength-- > 0) {
           state.position++;
-          const digit = fromHexCode(state.input.charCodeAt(state.position));
-          if (digit < 0) throwError(state, "expected hexadecimal character");
-          codePoint = codePoint * 16 + digit;
-        }
-        if (codePoint > 1114111) {
-          state.position = escapeStart;
-          throwError(state, "expected a valid Unicode code point");
+          if (fromHexCode(state.input.charCodeAt(state.position)) < 0) throwError(state, "expected hexadecimal character");
         }
         state.position++;
       }
@@ -7648,7 +7515,7 @@ function readBlockScalar(state, parentIndent, props) {
         state.position = linePosition + column;
         throwError(state, "tab characters must not be used in indentation");
       }
-      if (column >= parentIndent && column < maxLeadingIndent) {
+      if (column < maxLeadingIndent) {
         state.position = linePosition + column;
         throwError(state, "bad indentation of a mapping entry");
       }
@@ -7679,7 +7546,7 @@ function readBlockScalar(state, parentIndent, props) {
 function canStartPlainScalar(state, nodeContext) {
   const ch = state.input.charCodeAt(state.position);
   const inFlow = nodeContext === CONTEXT_FLOW_IN;
-  if (ch === 0 || isWsOrEol(ch) || ch === 35 || ch === 38 || ch === 42 || ch === 33 || ch === 124 || ch === 62 || ch === 39 || ch === 34 || ch === 37 || ch === 64 || ch === 96 || isFlowIndicator(ch)) return false;
+  if (ch === 0 || isWsOrEol(ch) || ch === 35 || ch === 38 || ch === 42 || ch === 33 || ch === 124 || ch === 62 || ch === 39 || ch === 34 || ch === 37 || ch === 64 || ch === 96 || inFlow && isFlowIndicator(ch)) return false;
   if (ch === 63 || ch === 45) {
     const following = state.input.charCodeAt(state.position + 1);
     if (isWsOrEolOrEnd(following) || inFlow && isFlowIndicator(following)) return false;
@@ -7858,16 +7725,13 @@ function readBlockMapping(state, nodeIndent, flowIndent, props) {
           ch = state.input.charCodeAt(++state.position);
           if (!isWsOrEolOrEnd(ch)) throwError(state, "a whitespace character is expected after the key-value separator within a block mapping");
           if (!mappingOpened) {
-            state.events.splice(beforeKey.eventsLength, 0, {
-              type: EVENT_ID.MAPPING,
-              start: beforeKey.position,
-              anchorStart: props.anchorStart,
-              anchorEnd: props.anchorEnd,
-              tagStart: props.tagStart,
-              tagEnd: props.tagEnd,
-              style: COLLECTION_STYLE.BLOCK
-            });
+            restoreState(state, beforeKey);
+            addMappingEvent(state, beforeKey.position, props.anchorStart, props.anchorEnd, props.tagStart, props.tagEnd, COLLECTION_STYLE.BLOCK);
             mappingOpened = true;
+            parseNode(state, flowIndent, CONTEXT_FLOW_OUT, false, true);
+            ch = state.input.charCodeAt(state.position);
+            while (isWhiteSpace(ch)) ch = state.input.charCodeAt(++state.position);
+            state.position++;
           }
           detected = true;
           atExplicitKey = false;
@@ -7925,9 +7789,9 @@ function parseNode(state, parentIndent, nodeContext, allowToSeek, allowCompact, 
   }
   if (indentStatus === 1) while (true) {
     const ch = state.input.charCodeAt(state.position);
-    if (ch !== 33 && ch !== 38) break;
-    if (atNewLine && indentStatus !== 1) break;
-    if (atNewLine && allowBlockStyles && (props.tagStart !== NO_RANGE$1 || props.anchorStart !== NO_RANGE$1)) {
+    const propertyState = snapshotState(state);
+    if (atNewLine && indentStatus !== 1 && (ch === 33 || ch === 38)) break;
+    if (atNewLine && allowBlockStyles && (props.tagStart !== NO_RANGE$1 || props.anchorStart !== NO_RANGE$1) && (ch === 33 || ch === 38)) {
       const fallbackState = snapshotState(state);
       const flowIndent = parentIndent + 1;
       if (readBlockMapping(state, state.position - state.lineStart, flowIndent, props) && state.events[fallbackState.eventsLength]?.type === EVENT_ID.MAPPING) {
@@ -7937,7 +7801,6 @@ function parseNode(state, parentIndent, nodeContext, allowToSeek, allowCompact, 
       restoreState(state, fallbackState);
     }
     if (atNewLine && (ch === 33 && props.tagStart !== NO_RANGE$1 || ch === 38 && props.anchorStart !== NO_RANGE$1)) break;
-    const propertyState = snapshotState(state);
     if (!readTagProperty(state, props, nodeContext === CONTEXT_FLOW_IN) && !readAnchorProperty(state, props)) break;
     if (propertyStart === null) propertyStart = propertyState;
     if (skipSeparationSpace(state, true)) {
@@ -7952,20 +7815,19 @@ function parseNode(state, parentIndent, nodeContext, allowToSeek, allowCompact, 
   if (indentStatus === 1 || nodeContext === CONTEXT_BLOCK_OUT) {
     const flowIndent = nodeContext === CONTEXT_FLOW_IN || nodeContext === CONTEXT_FLOW_OUT ? parentIndent : parentIndent + 1;
     const blockIndent = state.position - state.lineStart;
-    if (indentStatus === 1) {
-      if (allowBlockCollections && (readBlockSequence(state, blockIndent, props) || readBlockMapping(state, blockIndent, flowIndent, props)) || readFlowCollection(state, flowIndent, props)) hasContent = true;
-      else {
-        const ch = state.input.charCodeAt(state.position);
-        if (propertyStart !== null && allowPropertyMapping && allowBlockStyles && !allowBlockCollections && ch !== 124 && ch !== 62) {
-          const fallbackState = snapshotState(state);
-          const propertyIndent = propertyStart.position - propertyStart.lineStart;
-          restoreState(state, propertyStart);
-          if (readBlockMapping(state, propertyIndent, flowIndent, emptyProperties()) && state.events[fallbackState.eventsLength]?.type === EVENT_ID.MAPPING) hasContent = true;
-          else restoreState(state, fallbackState);
-        }
-        if (!hasContent && (allowBlockScalars && readBlockScalar(state, flowIndent, props) || readSingleQuotedScalar(state, flowIndent, props) || readDoubleQuotedScalar(state, flowIndent, props) || readAlias(state, props) || readPlainScalar(state, flowIndent, nodeContext, props))) hasContent = true;
+    if (indentStatus === 1) if (allowBlockCollections && (readBlockSequence(state, blockIndent, props) || readBlockMapping(state, blockIndent, flowIndent, props)) || readFlowCollection(state, flowIndent, props)) hasContent = true;
+    else {
+      const ch = state.input.charCodeAt(state.position);
+      if (propertyStart !== null && allowPropertyMapping && allowBlockStyles && !allowBlockCollections && ch !== 124 && ch !== 62) {
+        const fallbackState = snapshotState(state);
+        const propertyIndent = propertyStart.position - propertyStart.lineStart;
+        restoreState(state, propertyStart);
+        if (readBlockMapping(state, propertyIndent, flowIndent, emptyProperties()) && state.events[fallbackState.eventsLength]?.type === EVENT_ID.MAPPING) hasContent = true;
+        else restoreState(state, fallbackState);
       }
-    } else if (indentStatus === 0) hasContent = allowBlockCollections && readBlockSequence(state, blockIndent, props);
+      if (!hasContent && (allowBlockScalars && readBlockScalar(state, flowIndent, props) || readSingleQuotedScalar(state, flowIndent, props) || readDoubleQuotedScalar(state, flowIndent, props) || readAlias(state, props) || readPlainScalar(state, flowIndent, nodeContext, props))) hasContent = true;
+    }
+    else if (indentStatus === 0) hasContent = allowBlockCollections && readBlockSequence(state, blockIndent, props);
   }
   allowBlockScalars = allowBlockScalars && !hasContent;
   if (!hasContent && (props.anchorStart !== NO_RANGE$1 || props.tagStart !== NO_RANGE$1 || allowBlockScalars)) {
@@ -8037,10 +7899,8 @@ function readDocument(state) {
   } else if (hasDirectives) throwError(state, "directives end mark is expected");
   const documentEventIndex = state.events.length;
   if (!explicitStart && state.position === state.lineStart && state.input.charCodeAt(state.position) === 46 && testDocumentSeparator(state)) {
-    const markerLine = state.line;
     state.position += 3;
     skipSeparationSpace(state, true);
-    if (state.line === markerLine && state.position < state.length) throwError(state, "end of the stream or a document separator is expected");
     return;
   }
   addDocumentEvent(state, explicitStart, false);
@@ -8122,7 +7982,6 @@ var DEFAULT_SCALAR_STYLE_RULES = {
   doubleQuoteWhitespaceOnly,
   applyForceQuotesOption,
   tryLongOrMultilineAsBlock,
-  forbidRootBlockScalarWithIndentIndicator,
   quoteInvalidPlain,
   fallbackToDoubleQuoted
 };
@@ -8144,7 +8003,6 @@ function doubleQuoteWhitespaceOnly(layout) {
 function applyForceQuotesOption(layout) {
   if (!layout.presenterOptions.forceQuotes) return;
   if (layout.isKey || layout.style !== SCALAR_STYLE.PLAIN) return;
-  if (layout.node.tag !== layout.presenterOptions.schema.defaultScalarTag.tagName) return;
   layout.style = layout.node.value.includes("\n") ? SCALAR_STYLE.DOUBLE_QUOTED : _preferredQuotedStyle(layout);
 }
 function tryLongOrMultilineAsBlock(layout) {
@@ -8174,11 +8032,6 @@ function tryLongOrMultilineAsBlock(layout) {
   }
   if (shouldFold) layout.style = SCALAR_STYLE.FOLDED_BLOCK;
   else if (multiline) layout.style = SCALAR_STYLE.LITERAL_BLOCK;
-}
-function forbidRootBlockScalarWithIndentIndicator(layout) {
-  if (layout.parent !== null) return;
-  if (layout.style !== SCALAR_STYLE.LITERAL_BLOCK && layout.style !== SCALAR_STYLE.FOLDED_BLOCK) return;
-  if (/^\n* /.test(layout.node.value)) layout.style = SCALAR_STYLE.DOUBLE_QUOTED;
 }
 function quoteInvalidPlain(layout) {
   if (layout.style === SCALAR_STYLE.PLAIN && !hasBit(layout.allowedStylesMask, SCALAR_STYLE.PLAIN)) layout.style = _preferredQuotedStyle(layout);

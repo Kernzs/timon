@@ -153,8 +153,11 @@ export async function buildPackage(dir) {
   const { timon } = pkg;
   const outputs = {};
   // Same bytes from any folder: esbuild names each source by its path from here, links not followed.
-  // The package's tsconfig is read for its `paths`: a dependency it declares
-  // resolves from its own tree, and a path stands in for what it does not carry.
+  // The package's tsconfig is read for its `paths`: a dependency resolves from
+  // the package's own tree unless a path names another. A package without a
+  // lockfile points its paths at the copies the daemon and the app lock: what
+  // it installs for itself follows the registry, and `lib/` would go stale with
+  // no source changed (`plugins/agent-import`).
   const common = { absWorkingDir: dir, bundle: true, write: false, format: 'esm', target: 'es2022', charset: 'utf8', logLevel: 'silent', legalComments: 'none', preserveSymlinks: true };
   const entry = async (name, options) => {
     const source = sourceOf(dir, name);
