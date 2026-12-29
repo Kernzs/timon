@@ -28,10 +28,11 @@ Follow this workflow with any coding agent CLI when preparing a pull request to 
 
 ## 3. Branch, Code & Regression Test
 
-- **Branch from fresh `upstream/main`:**
+- **Branch from fresh `upstream/main`**, in an isolated git worktree so parallel work never pollutes your main checkout:
   ```bash
   git fetch upstream
-  git checkout -b fix/<slug> upstream/main
+  git worktree add ../timon-pr-<slug> -b fix/<slug> upstream/main
+  cd ../timon-pr-<slug>
   ```
   Never commit directly to `main`, and keep one commit per logical step.
 - **Conventional Commits in English:** use `fix(scope): ...`, `feat(scope): ...`, or `test(scope): ...`, explaining *why* in the commit body.
@@ -66,14 +67,6 @@ Targeted notes:
 
 ## 5. Independent Review & PR Submission
 
-Use an isolated git worktree so parallel work never pollutes your main checkout:
-
-```bash
-git worktree add ../timon-pr-<slug> -b fix/<slug> upstream/main
-# ... implement and verify inside the worktree ...
-git worktree remove ../timon-pr-<slug>
-```
-
 Have someone other than the author (a human or a separate agent session) review `git diff upstream/main...HEAD` for scope, correctness, portability, tests, and—when touching auth, secrets, shell calls, SQL, external input, or dependencies—this security checklist:
 
 - New routes declare authentication explicitly, with a test proving anonymous requests are refused.
@@ -98,3 +91,4 @@ Once checks are green and review passes:
      --body-file <body.md>
    ```
 3. **Re-running CI from a fork:** `gh run rerun` requires maintainer rights; push a commit (for example, `git commit --allow-empty -m "chore: re-run CI" && git push`) to trigger a fresh run.
+4. Once the PR is merged or closed, remove the worktree from your main checkout: `git worktree remove ../timon-pr-<slug>`.
