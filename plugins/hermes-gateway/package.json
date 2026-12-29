@@ -20,6 +20,9 @@
     "typecheck": "node ../../orchestrator/node_modules/typescript/bin/tsc -p tsconfig.json",
     "test": "cd ../../orchestrator && npm test -- src/plugins/hermes-gateway*.test.ts"
   },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  },
   "timon": {
     "id": "hermes-gateway",
     "apiVersion": 7,
