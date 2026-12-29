@@ -62,7 +62,7 @@ export { useStoredLayout } from '@/hooks/use-stored-layout';
 export { pickableServers, type AccountConnectorsState } from '@/lib/account-connectors';
 export { useAgentLabels } from '@/lib/agent-label';
 export type { BackendCatalog } from '@/lib/backends';
-export { isModuleExplicitlyOn, isModuleOn, useCapabilities } from '@/lib/capabilities';
+export { isModuleExplicitlyOn, isModuleOn, onCapabilities, useCapabilities } from '@/lib/capabilities';
 export { chatMissionHref } from '@/lib/chat-island-params';
 export { dateTimeFormat } from '@/lib/intl';
 export { activeMachineId, machineSessionStorage } from '@/lib/machines/machine-storage';
@@ -208,6 +208,8 @@ export const ChipToggles = dynamic(() => import('@/components/task-form/task-for
 /** The model of one step, and the browser profile it may use. */
 export const ModelPickerPopover = dynamic(() => import('@/components/model-picker').then((m) => m.ModelPickerPopover), { ssr: false });
 export const BrowserProfileSelect = dynamic(() => import('@/components/browser-profile-select').then((m) => m.BrowserProfileSelect), { ssr: false });
+/** The button that publishes this machine so an outside app can reach it: the remote address's section and the devices page paint the same one. */
+export const MakeReachable = dynamic(() => import('@/components/settings/devices-settings').then((m) => m.MakeReachable), { ssr: false });
 /** What agents did, step by step: spans already read, or those of one mission, read as it goes. */
 export const TraceTimeline = dynamic(() => import('@/components/trace/trace-panel').then((m) => m.TraceTimeline), { ssr: false });
 export const MissionSpansTimeline = dynamic(() => import('@/components/trace/mission-spans-timeline').then((m) => m.MissionSpansTimeline), { ssr: false });
