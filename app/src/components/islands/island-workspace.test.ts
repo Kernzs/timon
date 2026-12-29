@@ -1331,9 +1331,9 @@ test('while Settings is open the popups say where they stand and stay reachable,
   assert.deepEqual(seen.map(({ x, y, width, height }) => [x, y, width, height]), [[299, 199, 602, 402]], 'the box and its ring');
 
   const undo = inertAround(layer);
-  assert.equal(document.querySelector('[data-board="p"]')!.closest('[inert]'), null, 'its content answers');
-  assert.equal(document.querySelector(`[data-island="${leafId}"]`)!.closest('[inert]'), null, 'its header too');
-  assert.equal(document.querySelector('[data-island-float-resize]')!.closest('[inert]'), null, 'and its edges');
+  assert.ok(!document.querySelector('[data-board="p"]')!.closest('[inert]'), 'its content answers');
+  assert.ok(!document.querySelector(`[data-island="${leafId}"]`)!.closest('[inert]'), 'its header too');
+  assert.ok(!document.querySelector('[data-island-float-resize]')!.closest('[inert]'), 'and its edges');
   assert.ok(document.getElementById('route')!.closest('[inert]'), 'the page does not');
   undo();
 

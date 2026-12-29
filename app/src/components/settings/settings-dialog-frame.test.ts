@@ -126,10 +126,10 @@ test('the page is inert under the dialog, a popup over it is not, and closing gi
     const { page, popup } = addPage();
     await mount(env, false);
     assert.ok(page.hasAttribute('inert'));
-    assert.equal(popup.closest('[inert]'), null);
-    assert.equal(document.getElementById('inside')!.closest('[inert]'), null, 'nor the dialog');
+    assert.ok(!popup.closest('[inert]'));
+    assert.ok(!document.getElementById('inside')!.closest('[inert]'), 'nor the dialog');
     await env.React.act(async () => { env.root.render(null); });
-    assert.equal(document.querySelector('[inert]'), null);
+    assert.ok(!document.querySelector('[inert]'));
   });
 });
 
