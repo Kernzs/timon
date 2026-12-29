@@ -10,7 +10,7 @@ import { DICTATION_ENGINE_SLOT, readDictationAvailability, type DictationAvailab
  * registered in `dictation.engine`, and what each last said of its
  * availability. Generalizes the desktop-only store it replaces on the
  * product's side — the desktop's model state now belongs to the occupant
- * that wraps the desktop (`plugins-client/local-dictation`).
+ * that wraps the desktop (`plugins/local-dictation`).
  *
  * An engine is a plugin's code: its availability is read through a guard and
  * a deadline, and an answer that fails either counts as unknown, which the

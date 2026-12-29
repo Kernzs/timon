@@ -125,6 +125,8 @@ On Windows, when the name of your user folder has accented or non-Latin characte
 
 The engine's own settings (speech models for Timon's local engine, a plugin's options) are shown below it. Your choice holds for the machine you are working on.
 
+Timon's local engine is a [built-in plugin](plugins-gallery.md#built-in-plugins): you can disable or uninstall it like any other, and the models you downloaded stay on this computer.
+
 If the engine you chose cannot run (switched off, not available on this computer), the microphone says so and points to these settings: Timon never dictates with another engine instead. If you uninstall the plugin of the engine you chose, dictation goes back to **Automatic** and Timon tells you before dictating.
 
 ## Dictation engines from plugins
